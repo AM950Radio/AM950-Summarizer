@@ -1,11 +1,6 @@
 {
   "The Matt McNeil Show": [
     {
-      "date": "2026-11-12",
-      "title": "The Matt McNeil Show \u2013 November 11, 2026",
-      "topics": "General news and commentary"
-    },
-    {
       "date": "2026-11-13",
       "title": "The Matt McNeil Show \u2013 November 12, 2026",
       "topics": "Tom Emmer, The Politics Chicks, Dan Wolgamott, Equal Rights Amendment (ERA), Chris Kluwe, Ghost Box Radio"
@@ -74,14 +69,14 @@
       "date": "2026-12-05",
       "title": "The Matt McNeil Show \u2013 December 4, 2026",
       "topics": "General news and commentary"
+    },
+    {
+      "date": "2026-12-08",
+      "title": "The Matt McNeil Show \u2013 December 7, 2026",
+      "topics": "Craig Bell, Hennepin County Attorney, Elko New Market, Michael Brodkorb, Minnesota Vikings, Golden Globe Nominations"
     }
   ],
   "The Gaily Show": [
-    {
-      "date": "2026-11-11",
-      "title": "Devin Remiker, Tammye Nash",
-      "topics": "2026 Midterm Elections, Wisconsin Democratic Trifecta, Devin Remiker, Texas Democratic Sweep, Tammye Nash, LGBTQ+ Electoral Representation"
-    },
     {
       "date": "2026-11-12",
       "title": "Ken Schneck, Jake Wittich",
@@ -151,6 +146,11 @@
       "date": "2026-12-03",
       "title": "Immigration Assault Updates; Joe Reberkenny of the Washington Blade",
       "topics": "Operation Midway Blitz, Operation Metro Surge, Joe Reberkenny, Washington Blade, immigration enforcement, federal prosecution, Open Eye Theater, public health policy."
+    },
+    {
+      "date": "2026-12-08",
+      "title": "The Queer Nutcracker",
+      "topics": "The Gaily Show, Open Eye Theater, Washington State LGBTQ youth laws, youth homelessness, Ballet Collaboratory, Zoe Enrow, The Queer Nutcracker."
     }
   ],
   "Native Roots Radio": [
@@ -245,6 +245,11 @@
       "date": "2026-12-01",
       "title": "Episode 123 of f Politics Matters with Bruce Klopfleisch",
       "topics": "Bipartisan American Affordability and Jobs Act (BAAJA), Amy Klobuchar, permitting reform, singleissue bills, congressional stock trading ban, omnibus legislation"
+    },
+    {
+      "date": "2026-12-08",
+      "title": "Episode 124 of Politics Matters with Bruce Klopfleisch",
+      "topics": "Chuck Schumer, Senate leadership, Baja Bill, progressive politics, Medicare for All, foreign policy, AM950 Radio"
     }
   ],
   "Ghostbox Radio with Greg Bakun": [
