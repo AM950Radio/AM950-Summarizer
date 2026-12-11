@@ -1,4 +1,37 @@
-- name: Email the CSV report
+name: Export and Email Databank Report
+
+on:
+  schedule:
+    # Runs every Monday at 13:00 UTC (8:00 AM CST / 7:00 AM CDT)
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+
+jobs:
+  generate-and-send:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install chromium
+
+      - name: Run report export script
+        env:
+          DATABANK_USER: ${{ secrets.DATABANK_USER }}
+          DATABANK_PASS: ${{ secrets.DATABANK_PASS }}
+        run: node export_report.js
+
+      - name: Email the CSV report
         uses: dawidd6/action-send-mail@v3
         with:
           server_address: ${{ secrets.SMTP_SERVER }}
