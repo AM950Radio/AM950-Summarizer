@@ -1,11 +1,6 @@
 {
   "The Matt McNeil Show": [
     {
-      "date": "2026-11-14",
-      "title": "The Matt McNeil Show 11.13.26",
-      "topics": "* FAA Nationwide Ground Stop, Rep. Tom Emmer, Aaron Kleinman / Arizona Trifecta, U.S. Household Credit Card Debt, Youth Sports Economic Inequality, Sen. Jim Abeler / Voter Literacy Tests"
-    },
-    {
       "date": "2026-11-17",
       "title": "The Matt McNeil Show \u2013 November 16, 2026",
       "topics": "General news and commentary"
@@ -74,14 +69,14 @@
       "date": "2026-12-09",
       "title": "The Matt McNeil Show \u2013 December 8, 2026",
       "topics": "General news and commentary"
+    },
+    {
+      "date": "2026-12-11",
+      "title": "The Matt McNeil Show \u2013 December 10, 2026",
+      "topics": "Israel political crisis, Netanyahu departure, Minnesota paid family leave, KSTP media bias, sports betting addiction, measles outbreaks."
     }
   ],
   "The Gaily Show": [
-    {
-      "date": "2026-11-13",
-      "title": "Unpacking The Future Impacts of the 2026 Midterms",
-      "topics": "2026 Midterm Elections, Wisconsin, Nebraska, Missouri, Reproductive Freedom, Transgender Healthcare, Ballot Initiatives"
-    },
     {
       "date": "2026-11-14",
       "title": "The Little Bummer Boy; John and Jim Reviews",
@@ -151,14 +146,14 @@
       "date": "2026-12-09",
       "title": "Friend of Dorothy cocktail lounge in Chicago",
       "topics": "* Friends of Dorothy Hospitality, Rep. Joanna Wailey, Anthony Constantino, Wisconsin Ballot Referendums, LGBTQ+ Hospitality Labor Standards, Conversion Therapy Restrictions"
+    },
+    {
+      "date": "2026-12-11",
+      "title": "Kirk Bangstad of Mincoqua Brewing Co.",
+      "topics": "Kirk Bangstad, Minocqua Brewing Company, Progressive Economics, WeFunder, Corporate Political Spending, Consumer Boycotts."
     }
   ],
   "Native Roots Radio": [
-    {
-      "date": "2026-11-17",
-      "title": "Native Roots Radio \u2013 November 16, 2026",
-      "topics": "Deb Haaland, Indigenous Journalists Association, New Mexico politics, tribal sovereignty, media accountability"
-    },
     {
       "date": "2026-11-18",
       "title": "Native Roots Radio \u2013 November 17, 2026",
@@ -228,6 +223,11 @@
       "date": "2026-12-10",
       "title": "Native Roots Radio \u2013 December 9, 2026",
       "topics": "Native Roots Radio, Bemidji State University, Ojibwe education, Geraldine Russ, Native Barbie, Turtle Island news."
+    },
+    {
+      "date": "2026-12-11",
+      "title": "Native Roots Radio \u2013 December 10, 2026",
+      "topics": "Arvina Martin, Emerge Wisconsin, Wisconsin politics, Minnesota Vikings, NFL sports culture, Indigenous leadership."
     }
   ],
   "Politics Matters": [
