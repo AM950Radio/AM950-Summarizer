@@ -43,3 +43,9 @@ jobs:
           from: mmcintee@heartlandsignal.com
           body: Attached is the latest newsletter opens and clicks report from thedatabank.com.
           attachments: ./newsletter_report.csv
+          - name: Upload debug screenshot on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-screenshot
+          path: debug_screen.png
