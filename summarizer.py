@@ -300,7 +300,8 @@ def download_and_prepare_audio(url):
     return []
 
 def call_gemini_with_retry(client, contents, config):
-    models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
+    # Prioritize gemini-3.5-flash-lite (most resilient to 503 spikes), then 3.5-flash and 3.8-flash
+    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
     for model in models:
         for attempt in range(1, 4):
             try:
@@ -309,8 +310,11 @@ def call_gemini_with_retry(client, contents, config):
                 if res and res.text:
                     return res.text
             except Exception as e:
-                print(f"{model} attempt {attempt} error: {e}", flush=True)
-                time.sleep(15 * attempt)
+                err_str = str(e)
+                print(f"{model} attempt {attempt} error: {err_str}", flush=True)
+                if "404" in err_str or "NOT_FOUND" in err_str:
+                    break
+                time.sleep(20 * attempt)
     raise RuntimeError("All models failed to generate response.")
 
 def upload_file_and_wait(client, path):
@@ -510,9 +514,14 @@ DATE: {today_str}
 """
 
 def send_email(show_name, title, body, link):
+    raw_recipients = re.split(r'[,;\n\r]+', EMAIL_RECIPIENT or "")
+    recipients = [addr.strip().strip("<>") for addr in raw_recipients if "@" in addr]
+    if "bjohnson@heartlandsignal.com" not in [r.lower() for r in recipients]:
+        recipients.append("bjohnson@heartlandsignal.com")
+
     msg = MIMEMultipart()
     msg['From'] = EMAIL_SENDER
-    msg['To'] = EMAIL_RECIPIENT
+    msg['To'] = ", ".join(recipients)
 
     clean_sub = title.replace(show_name, "").strip(" -:|")
     display_title = clean_sub if clean_sub else title
@@ -520,12 +529,10 @@ def send_email(show_name, title, body, link):
 
     msg.attach(MIMEText(body + f"\n\n---\nEpisode Link: {link}", 'plain'))
 
-    recipients = [addr.strip() for addr in EMAIL_RECIPIENT.split(",") if addr.strip()]
-
     with smtplib.SMTP_SSL(SMTP_SERVER, SMTP_PORT, timeout=30) as s:
         s.login(EMAIL_SENDER, EMAIL_PASSWORD)
         s.send_message(msg, to_addrs=recipients)
-    print(f"Email sent successfully to {len(recipients)} recipient(s)!", flush=True)
+    print(f"Email sent successfully to {len(recipients)} recipient(s): {', '.join(recipients)}", flush=True)
 
 def extract_topics(summary_text):
     match = re.search(r"13\.\s*KEY TOPICS INDEX:\s*\n*(.*?)(?=\n\n|\Z)", summary_text, re.DOTALL)
