@@ -2,7 +2,6 @@ name: Export and Email Databank Report
 
 on:
   schedule:
-    # Runs every Monday at 13:00 UTC (8:00 AM CST / 7:00 AM CDT)
     - cron: '0 13 * * 1'
   workflow_dispatch:
 
@@ -43,7 +42,8 @@ jobs:
           from: mmcintee@heartlandsignal.com
           body: Attached is the latest newsletter opens and clicks report from thedatabank.com.
           attachments: ./newsletter_report.csv
-          - name: Upload debug screenshot on failure
+
+      - name: Upload debug screenshot on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
