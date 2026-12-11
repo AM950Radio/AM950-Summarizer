@@ -13,7 +13,6 @@ function formatDate(date) {
     args: ['--disable-blink-features=AutomationControlled']
   });
 
-  // Use a realistic desktop browser profile so WAFs don't flag HeadlessChrome
   const context = await browser.newContext({
     acceptDownloads: true,
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -22,7 +21,6 @@ function formatDate(date) {
     timezoneId: 'America/Chicago'
   });
 
-  // Hide the webdriver automation flag
   await context.addInitScript(() => {
     Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
   });
@@ -30,13 +28,20 @@ function formatDate(date) {
   const page = await context.newPage();
 
   try {
-    // 1. Start at the main public login page so it initiates the Auth0 redirect cleanly
-    await page.goto('https://www.thedatabank.com/login', {
+    // 1. Go to the public homepage and click the Client Login link to initiate Auth0 cleanly
+    await page.goto('https://www.thedatabank.com/', {
       waitUntil: 'networkidle'
     });
-    console.log('Landed on URL:', page.url());
+    console.log('Homepage URL:', page.url());
 
-    // 2. Wait for the Auth0 username/email and password fields, fill them in, and submit
+    // Click the Client Login / Login link in the top navigation
+    const loginLink = page.locator('a:has-text("Client Login"), a:has-text("Login"), a[href*="auth0.com"]').first();
+    await loginLink.click();
+
+    // 2. Wait for the Auth0 login fields to appear, fill them in, and submit
+    await page.waitForURL('**/*auth0.com/**', { timeout: 20000 });
+    console.log('Reached Auth0 URL:', page.url());
+
     const emailInput = page.locator('input[name="email"], input[name="username"], input[type="email"], input[type="text"]').first();
     await emailInput.waitFor({ state: 'visible', timeout: 15000 });
     await emailInput.fill(process.env.DATABANK_USER);
