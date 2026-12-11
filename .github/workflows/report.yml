@@ -1,0 +1,12 @@
+- name: Email the CSV report
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USER }}
+          password: ${{ secrets.SMTP_PASS }}
+          subject: Weekly Newsletter Opens & Clicks Report
+          to: mmcintee@heartlandsignal.com
+          from: mmcintee@heartlandsignal.com
+          body: Attached is the latest newsletter opens and clicks report from thedatabank.com.
+          attachments: ./newsletter_report.csv
