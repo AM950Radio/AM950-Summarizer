@@ -1,11 +1,6 @@
 {
   "The Matt McNeil Show": [
     {
-      "date": "2026-11-17",
-      "title": "The Matt McNeil Show \u2013 November 16, 2026",
-      "topics": "General news and commentary"
-    },
-    {
       "date": "2026-11-18",
       "title": "The Matt McNeil Show \u2013 November 17, 2026",
       "topics": "Jim Beam production pauses, Appleton prison deal, Heartland Signal reporting, Minnesota politics, administration corruption, Klobuchar administration plans."
@@ -74,6 +69,11 @@
       "date": "2026-12-11",
       "title": "The Matt McNeil Show \u2013 December 10, 2026",
       "topics": "Israel political crisis, Netanyahu departure, Minnesota paid family leave, KSTP media bias, sports betting addiction, measles outbreaks."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "The Matt McNeil Show \u2013 December 11, 2026",
+      "topics": "Milwaukee mass shooting, government shutdown, shortterm funding bill, Tammy Duckworth, John Barrasso, US Bank Stadium concessions"
     }
   ],
   "The Gaily Show": [
@@ -157,11 +157,6 @@
     {
       "date": "2026-11-18",
       "title": "Native Roots Radio \u2013 November 17, 2026",
-      "topics": "General news and commentary"
-    },
-    {
-      "date": "2026-11-18",
-      "title": "Native Roots Radio \u2013 November 17, 2026",
       "topics": "Mississippi River, Ow\u00e1mniyomni, documentary film, Minnesota environmental history, water conservation, agricultural runoff"
     },
     {
@@ -228,6 +223,11 @@
       "date": "2026-12-11",
       "title": "Native Roots Radio \u2013 December 10, 2026",
       "topics": "Arvina Martin, Emerge Wisconsin, Wisconsin politics, Minnesota Vikings, NFL sports culture, Indigenous leadership."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "Native Roots Radio 12.11.2026",
+      "topics": "Native Roots Radio, Mary Kunesh, Minnesota Senate, tribal advocacy, sacred animals, Wendy Pilot"
     }
   ],
   "Politics Matters": [
@@ -297,6 +297,11 @@
       "date": "2026-12-09",
       "title": "GhostBox Radio \u2013 Resolving Paranormal Problems w/ Nelly & Kaedrich Olsen 12.08.26",
       "topics": "Kaedrich Olsen, Nelly Olsen, Spirit Box, Resolving Paranormal Problems, Spiritual Warfare, Crossing Over Spirits"
+    },
+    {
+      "date": "2026-12-12",
+      "title": "GhostBox Radio \u2013 Casual Friday 12.11.2026",
+      "topics": "GhostBox Radio, Greg Bakun, Minneapolis Trolley Tours, Historic Pillsbury Club, Twin Cities Weather, Cryptids, Bigfoot, Pepy, Casual Friday."
     }
   ]
 }
