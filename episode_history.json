@@ -1,11 +1,6 @@
 {
   "The Matt McNeil Show": [
     {
-      "date": "2026-11-18",
-      "title": "The Matt McNeil Show \u2013 November 17, 2026",
-      "topics": "Jim Beam production pauses, Appleton prison deal, Heartland Signal reporting, Minnesota politics, administration corruption, Klobuchar administration plans."
-    },
-    {
       "date": "2026-11-19",
       "title": "The Matt McNeil Show \u2013 November 18, 2026",
       "topics": "Grand Theft Auto VI, Jeff McGillicuddy Stein, Middle East Geopolitics, Douglas MacArthur, Gas and Diesel Prices"
@@ -74,14 +69,14 @@
       "date": "2026-12-12",
       "title": "The Matt McNeil Show \u2013 December 11, 2026",
       "topics": "Milwaukee mass shooting, government shutdown, shortterm funding bill, Tammy Duckworth, John Barrasso, US Bank Stadium concessions"
+    },
+    {
+      "date": "2026-12-15",
+      "title": "The Matt McNeil Show \u2013 December 14, 2026",
+      "topics": "San Francisco CBP shooting, Supreme Court religious materials ruling, Minnesota GOP chair election, DHS Minneapolis accountability, fake ICE agent southern Minnesota."
     }
   ],
   "The Gaily Show": [
-    {
-      "date": "2026-11-14",
-      "title": "The Little Bummer Boy; John and Jim Reviews",
-      "topics": "Brave New Workshop, Denzel Belin, The Little Bummer Boy, Twin Cities Arts, VisionQuest, The Shards"
-    },
     {
       "date": "2026-11-17",
       "title": "Gender Justice Legal Director Jess Braverman",
@@ -151,14 +146,14 @@
       "date": "2026-12-11",
       "title": "Kirk Bangstad of Mincoqua Brewing Co.",
       "topics": "Kirk Bangstad, Minocqua Brewing Company, Progressive Economics, WeFunder, Corporate Political Spending, Consumer Boycotts."
+    },
+    {
+      "date": "2026-12-15",
+      "title": "Sam Huneke\u2019s Monthly Visit",
+      "topics": "Sam Huneke, postwar Germany, denazification, democratic institutional decay, political extremism, midwestern state legislatures."
     }
   ],
   "Native Roots Radio": [
-    {
-      "date": "2026-11-18",
-      "title": "Native Roots Radio \u2013 November 17, 2026",
-      "topics": "Mississippi River, Ow\u00e1mniyomni, documentary film, Minnesota environmental history, water conservation, agricultural runoff"
-    },
     {
       "date": "2026-11-19",
       "title": "Native Roots Radio \u2013 November 18, 2026",
@@ -228,6 +223,11 @@
       "date": "2026-12-12",
       "title": "Native Roots Radio 12.11.2026",
       "topics": "Native Roots Radio, Mary Kunesh, Minnesota Senate, tribal advocacy, sacred animals, Wendy Pilot"
+    },
+    {
+      "date": "2026-12-15",
+      "title": "Native Roots Radio \u2013 December 14, 2026",
+      "topics": "Native Roots Radio, Standing Rock, AM950, Jim Pounds, Gaily Show, Indigenous Media Sovereignty"
     }
   ],
   "Politics Matters": [
@@ -250,6 +250,11 @@
       "date": "2026-12-08",
       "title": "Episode 124 of Politics Matters with Bruce Klopfleisch",
       "topics": "Chuck Schumer, Senate leadership, Baja Bill, progressive politics, Medicare for All, foreign policy, AM950 Radio"
+    },
+    {
+      "date": "2026-12-15",
+      "title": "Episode 125 of Politics Matters with Bruce Klopfleisch",
+      "topics": "Chuck Schumer, Alexandria OcasioCortez (AOC), Senate filibuster, Senate rules, jobs report, New York Senate race 2028"
     }
   ],
   "Ghostbox Radio with Greg Bakun": [
