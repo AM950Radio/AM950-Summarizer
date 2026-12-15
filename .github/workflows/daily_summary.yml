@@ -6,6 +6,8 @@ on:
     - cron: '15 1 * * 2-6'
     # 11:45 PM Central Standard Time (05:45 UTC Tue-Sat = Mon-Fri late night)
     - cron: '45 5 * * 2-6'
+    # 6:15 AM Central Standard Time safety net (12:15 UTC Tue-Sat) for late uploads or dropped evening triggers
+    - cron: '15 12 * * 2-6'
   workflow_dispatch:
     inputs:
       show_group:
@@ -57,4 +59,4 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add last_processed_video.txt episode_history.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update processed audio log and topic history [skip ci]" && git push origin main)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update processed audio log and topic history [skip ci]" && git pull --rebase origin main && git push origin main)
