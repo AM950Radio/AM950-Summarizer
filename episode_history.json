@@ -1,11 +1,6 @@
 {
   "The Matt McNeil Show": [
     {
-      "date": "2026-11-20",
-      "title": "The Matt McNeil Show \u2013 November 19, 2026",
-      "topics": "General news and commentary"
-    },
-    {
       "date": "2026-11-21",
       "title": "The Matt McNeil Show \u2013 November 20, 2026",
       "topics": "Alaska Senate Race (Mary Peltola), Texas Lethal Injection Protocols, Stock Market AI Selloff, Aaron Kleinman (Heartland Signal), Nicole Mitchell Woodbury Dispute, Minnesota Vikings Mexico City Preview."
@@ -74,14 +69,14 @@
       "date": "2026-12-16",
       "title": "The Matt McNeil Show \u2013 December 15, 2026",
       "topics": "Artificial intelligence, cyber attacks, state insurance systems, G20 summit, mathematics breakthroughs"
+    },
+    {
+      "date": "2026-12-17",
+      "title": "The Matt McNeil Show \u2013 December 16, 2026",
+      "topics": "Flowers Foods recall, aluminum fragments, banking sector stress, Liberation Day Tariffs, housing market index"
     }
   ],
   "The Gaily Show": [
-    {
-      "date": "2026-11-18",
-      "title": "Alex Jahnke, Chazz Alan Raddatz",
-      "topics": "Alex Jahnke, Jahnke Construction, Chazz Alan Raddatz, Pride Majic, Twin Cities Small Businesses, LGBTQ+ Tradespeople"
-    },
     {
       "date": "2026-11-19",
       "title": "Washington Blade White House Correspondent Joe Reberkenny",
@@ -151,14 +146,14 @@
       "date": "2026-12-16",
       "title": "Uchechukwu Onwa",
       "topics": "Uchechukwu Onwa, Black Diaspora Liberty Initiative, LGBTQ+ Migrants, Immigration Enforcement, Hennepin County, Operation Metro Surge."
+    },
+    {
+      "date": "2026-12-17",
+      "title": "Joe Reberkenny; Finding Your Faith While Queer",
+      "topics": "Conversion Therapy, Timothy Schrader Rodriguez, LGBTQ+ Faith, Queer Spirituality, Supreme Court Free Speech."
     }
   ],
   "Native Roots Radio": [
-    {
-      "date": "2026-11-20",
-      "title": "Native Roots Radio \u2013 November 19, 2026",
-      "topics": "General news and commentary"
-    },
     {
       "date": "2026-11-21",
       "title": "Native Roots Radio \u2013 November 20, 2026",
@@ -228,6 +223,11 @@
       "date": "2026-12-16",
       "title": "Native Roots Radio \u2013 December 15, 2026",
       "topics": "Hennepin County prosecution, Border Patrol agent Jesus Ochoa, Alex Pretty shooting, FEMA disaster aid, solar energy, Minnesota Vikings, sports gambling."
+    },
+    {
+      "date": "2026-12-17",
+      "title": "Native Roots Radio \u2013 December 16, 2026",
+      "topics": "Native Roots Radio, Dr. Stately, Native American Community Clinic, South Minneapolis healthcare, Indigenous community development"
     }
   ],
   "Politics Matters": [
