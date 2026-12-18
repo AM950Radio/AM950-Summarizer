@@ -79,5 +79,7 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add last_processed_video.txt episode_history.json live_captured_log.json
+          for f in last_processed_video.txt episode_history.json live_captured_log.json; do
+            [ -f "$f" ] && git add "$f"
+          done
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update broadcast logs and topic history [skip ci]" && git pull --rebase origin main && git push origin main)
