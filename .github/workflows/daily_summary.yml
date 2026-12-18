@@ -1,31 +1,50 @@
-name: AM950 Daily Show Summarizer
+name: AM950 Live Show Summarizer
 
 on:
   schedule:
-    # 7:15 PM Central Standard Time (01:15 UTC Tue-Sat = Mon-Fri evenings)
-    - cron: '15 1 * * 2-6'
-    # 11:45 PM Central Standard Time (05:45 UTC Tue-Sat = Mon-Fri late night)
-    - cron: '45 5 * * 2-6'
-    # 6:15 AM Central Standard Time safety net (12:15 UTC Tue-Sat) for late uploads or dropped evening triggers
-    - cron: '15 12 * * 2-6'
+    # 2:00 PM CT (Gaily Show) — 18:45 UTC covers CDT (1:45 PM) & CST (12:45 PM, waits until 2:00 PM CT)
+    - cron: '45 18 * * 1-5'
+    # 3:00 PM CT (Matt McNeil Show) — 19:45 UTC covers CDT (2:45 PM) & CST (1:45 PM, waits until 3:00 PM CT)
+    - cron: '45 19 * * 1-5'
+    # 5:00 PM CT (Native Roots Radio) — 21:45 UTC covers CDT (4:45 PM) & CST (3:45 PM, waits until 5:00 PM CT)
+    - cron: '45 21 * * 1-5'
+    # 10:00 PM CT (Ghostbox Radio) — 02:45 UTC Tue-Sat covers CDT (9:45 PM) & CST (8:45 PM, waits until 10:00 PM CT)
+    - cron: '45 2 * * 2-6'
+    # 6:30 AM CST / 7:30 AM CDT Morning RSS Safety-Net Sweep (catches any missed live capture)
+    - cron: '30 12 * * 2-6'
   workflow_dispatch:
     inputs:
-      show_group:
-        description: 'Which show group to run (all, evening, or latenight)'
-        required: false
-        default: 'all'
+      run_mode:
+        description: 'Mode: live (Cirrus stream) or rss_backup (catch missed shows)'
+        required: true
+        default: 'live'
         type: choice
         options:
-          - all
-          - evening
-          - latenight
+          - live
+          - rss_backup
+      target_show:
+        description: 'Show to capture in live mode (gaily, mcneil, nativeroots, ghostbox)'
+        required: true
+        default: 'gaily'
+        type: choice
+        options:
+          - gaily
+          - mcneil
+          - nativeroots
+          - ghostbox
+      test_minutes:
+        description: 'Live test duration in minutes (0 = full scheduled show)'
+        required: false
+        default: '0'
+        type: string
 
 permissions:
   contents: write
 
 jobs:
-  summarize-and-deliver:
+  capture-and-deliver:
     runs-on: ubuntu-latest
+    timeout-minutes: 210
 
     steps:
       - name: Check out repository
@@ -44,19 +63,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install google-genai requests
 
-      - name: Run broadcast summary script
+      - name: Capture broadcast and deliver summary
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           EMAIL_SENDER: ${{ secrets.EMAIL_SENDER }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
           EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}
-          SHOW_GROUP: ${{ github.event.schedule == '45 5 * * 2-6' && 'latenight' || (github.event.schedule == '15 1 * * 2-6' && 'evening' || github.event.inputs.show_group || 'all') }}
+          RUN_MODE: ${{ github.event.schedule == '30 12 * * 2-6' && 'rss_backup' || (github.event.inputs.run_mode || 'live') }}
+          TARGET_SHOW: ${{ github.event.schedule == '45 18 * * 1-5' && 'gaily' || (github.event.schedule == '45 19 * * 1-5' && 'mcneil' || (github.event.schedule == '45 21 * * 1-5' && 'nativeroots' || (github.event.schedule == '45 2 * * 2-6' && 'ghostbox' || github.event.inputs.target_show || 'gaily'))) }}
+          TEST_MINUTES: ${{ github.event.inputs.test_minutes || '0' }}
         run: |
           python -u summarizer.py
 
-      - name: Commit tracked logs and history
+      - name: Commit updated logs and history
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add last_processed_video.txt episode_history.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update processed audio log and topic history [skip ci]" && git pull --rebase origin main && git push origin main)
+          git add last_processed_video.txt episode_history.json live_captured_log.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update broadcast logs and topic history [skip ci]" && git pull --rebase origin main && git push origin main)
