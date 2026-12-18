@@ -6,6 +6,7 @@ import time
 import shutil
 import subprocess
 import datetime
+from zoneinfo import ZoneInfo
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -14,24 +15,44 @@ import requests
 from google import genai
 from google.genai import types
 
-print("--- Script Starting ---", flush=True)
+print("--- AM950 Broadcast Monitor Starting ---", flush=True)
 
 # Credentials and Config
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 EMAIL_SENDER = os.environ.get("EMAIL_SENDER")
 EMAIL_PASSWORD = os.environ.get("EMAIL_PASSWORD")
 EMAIL_RECIPIENT = os.environ.get("EMAIL_RECIPIENT")
-SHOW_GROUP = os.environ.get("SHOW_GROUP", "all").strip().lower()
+RUN_MODE = os.environ.get("RUN_MODE", "live").strip().lower()       # "live" or "rss_backup"
+TARGET_SHOW = os.environ.get("TARGET_SHOW", "gaily").strip().lower()
+TEST_MINUTES = int(os.environ.get("TEST_MINUTES", "0"))
+
+STREAM_URL = "https://ice25.securenetsystems.net/KTNF"
+CT_TZ = ZoneInfo("America/Chicago")
+
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 465
 PROCESSED_FILE = "last_processed_video.txt"
 HISTORY_FILE = "episode_history.json"
+LIVE_LOG_FILE = "live_captured_log.json"
 RAW_AUDIO_PATH = "broadcast_raw.mp3"
 CHUNK_PREFIX = "broadcast_part_"
 
-SHOW_FEEDS = {
-    "The Matt McNeil Show": {
-        "group": "evening",
+SHOW_CONFIGS = {
+    "gaily": {
+        "name": "The Gaily Show",
+        "start_hour": 14,   # 2:00 PM CT
+        "duration_mins": 61,
+        "keywords": ["Gaily"],
+        "urls": [
+            "https://www.am950radio.com/category/podcasts/gaily/feed/",
+            "https://www.am950radio.com/category/gaily/feed/",
+            "https://www.am950radio.com/category/the-gaily-show/feed/"
+        ]
+    },
+    "mcneil": {
+        "name": "The Matt McNeil Show",
+        "start_hour": 15,   # 3:00 PM CT
+        "duration_mins": 121,
         "keywords": ["McNeil", "Matt McNeil"],
         "urls": [
             "https://www.am950radio.com/category/the-matt-mcneil-show/feed/",
@@ -40,8 +61,10 @@ SHOW_FEEDS = {
             "https://www.am950radio.com/category/mcneil/feed/"
         ]
     },
-    "Native Roots Radio": {
-        "group": "evening",
+    "nativeroots": {
+        "name": "Native Roots Radio",
+        "start_hour": 17,   # 5:00 PM CT
+        "duration_mins": 61,
         "keywords": ["Native Roots", "Robert Pilot"],
         "urls": [
             "https://www.am950radio.com/category/podcasts/im-awake/feed/",
@@ -49,24 +72,10 @@ SHOW_FEEDS = {
             "https://www.am950radio.com/category/native-roots-radio/feed/"
         ]
     },
-    "The Gaily Show": {
-        "group": "evening",
-        "keywords": ["Gaily"],
-        "urls": [
-            "https://www.am950radio.com/category/podcasts/gaily/feed/",
-            "https://www.am950radio.com/category/gaily/feed/",
-            "https://www.am950radio.com/category/the-gaily-show/feed/"
-        ]
-    },
-    "Politics Matters": {
-        "group": "evening",
-        "keywords": ["Politics Matters"],
-        "urls": [
-            "https://www.am950radio.com/category/podcasts/pm/feed/"
-        ]
-    },
-    "Ghostbox Radio with Greg Bakun": {
-        "group": "latenight",
+    "ghostbox": {
+        "name": "Ghostbox Radio with Greg Bakun",
+        "start_hour": 22,   # 10:00 PM CT
+        "duration_mins": 61,
         "keywords": ["Ghostbox", "Ghost Box", "Greg Bakun", "Bakun"],
         "urls": [
             "https://www.am950radio.com/category/podcasts/ghost/feed/",
@@ -76,25 +85,79 @@ SHOW_FEEDS = {
     }
 }
 
-def load_history():
-    if os.path.exists(HISTORY_FILE):
+def load_json(path):
+    if os.path.exists(path):
         try:
-            with open(HISTORY_FILE, "r") as f:
+            with open(path, "r") as f:
                 return json.load(f)
         except Exception:
             pass
     return {}
 
-def save_history(history):
-    with open(HISTORY_FILE, "w") as f:
-        json.dump(history, f, indent=2)
+def save_json(path, data):
+    with open(path, "w") as f:
+        json.dump(data, f, indent=2)
+
+def cleanup_audio():
+    for path in [RAW_AUDIO_PATH] + glob.glob(f"{CHUNK_PREFIX}*.mp3"):
+        if os.path.exists(path):
+            try:
+                os.remove(path)
+            except Exception:
+                pass
+
+def wait_for_airtime(start_hour):
+    now_ct = datetime.datetime.now(CT_TZ)
+    target_start = now_ct.replace(hour=start_hour, minute=0, second=0, microsecond=0)
+    diff_secs = (target_start - now_ct).total_seconds()
+    if 0 < diff_secs <= 5400:
+        print(f"Current CT: {now_ct.strftime('%I:%M:%S %p %Z')}. Waiting {int(diff_secs)}s until exact {target_start.strftime('%I:%M %p %Z')} airtime...", flush=True)
+        time.sleep(diff_secs)
+    else:
+        print(f"Starting capture immediately at {now_ct.strftime('%I:%M:%S %p %Z')}.", flush=True)
+
+def record_live_stream(duration_mins):
+    cleanup_audio()
+    duration_secs = duration_mins * 60
+    print(f"Connecting to live stream: {STREAM_URL}", flush=True)
+    print(f"Recording duration: {duration_mins} minutes ({duration_secs} seconds)...", flush=True)
+
+    cmd = [
+        "ffmpeg", "-y",
+        "-reconnect", "1",
+        "-reconnect_streamed", "1",
+        "-reconnect_delay_max", "10",
+        "-user_agent", "Mozilla/5.0",
+        "-i", STREAM_URL,
+        "-t", str(duration_secs),
+        "-ac", "1",
+        "-ar", "16000",
+        "-b:a", "24k",
+        "-f", "segment",
+        "-segment_time", "2700",
+        "-reset_timestamps", "1",
+        f"{CHUNK_PREFIX}%02d.mp3"
+    ]
+
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, check=True)
+    except subprocess.CalledProcessError as e:
+        print(f"ffmpeg stream warning/error: {e.stderr[-500:] if e.stderr else e}", flush=True)
+
+    chunks = sorted(glob.glob(f"{CHUNK_PREFIX}*.mp3"))
+    valid_chunks = []
+    for c in chunks:
+        size_mb = os.path.getsize(c) / 1048576
+        if size_mb > 0.05:
+            print(f"  Segment ready: {c} ({size_mb:.2f} MB)", flush=True)
+            valid_chunks.append(c)
+    return valid_chunks
 
 def clean_html(raw_html):
     if not raw_html:
         return ""
     text = re.sub(r'<[^>]+>', ' ', raw_html)
-    text = re.sub(r'\s+', ' ', text).strip()
-    return text
+    return re.sub(r'\s+', ' ', text).strip()
 
 def extract_show_notes(item):
     parts = []
@@ -125,144 +188,20 @@ def extract_mp3_from_item(item, link=""):
     enc = item.find("enclosure")
     if enc is not None and "url" in enc.attrib:
         return enc.attrib["url"]
-
-    raw_xml = ET.tostring(item, encoding="unicode")
-    mp3 = extract_mp3_from_text(raw_xml)
+    mp3 = extract_mp3_from_text(ET.tostring(item, encoding="unicode"))
     if mp3:
         return mp3
-
     if link and link.startswith("http"):
         try:
             r = requests.get(link, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
             if r.status_code == 200:
-                mp3 = extract_mp3_from_text(r.text)
-                if mp3:
-                    print(f"Extracted audio URL from episode page: {mp3}", flush=True)
-                    return mp3
-        except Exception as e:
-            print(f"Page scrape fallback error for {link}: {e}", flush=True)
-
+                return extract_mp3_from_text(r.text)
+        except Exception:
+            pass
     return None
 
-def item_matches_show(item, keywords):
-    title_node = item.find("title")
-    title = title_node.text if (title_node is not None and title_node.text) else ""
-    cats = " ".join([cat.text for cat in item.findall("category") if cat.text])
-    desc = extract_show_notes(item)
-    combined = f"{title} {cats} {desc}"
-
-    for kw in keywords:
-        if re.search(kw, combined, re.IGNORECASE):
-            return True
-    return False
-
-def get_recent_episodes():
-    headers = {"User-Agent": "Mozilla/5.0"}
-    episodes = []
-    seen = set()
-
-    print(f"Active SHOW_GROUP filter: {SHOW_GROUP}", flush=True)
-
-    for show, cfg in SHOW_FEEDS.items():
-        if SHOW_GROUP != "all" and cfg["group"] != SHOW_GROUP:
-            continue
-
-        urls = cfg["urls"]
-        keywords = cfg["keywords"]
-        found = False
-        print(f"\nChecking feed for: {show}", flush=True)
-        for url in urls:
-            for net_try in range(2):
-                try:
-                    r = requests.get(url, headers=headers, timeout=15)
-                    print(f"URL {url} -> Status {r.status_code}", flush=True)
-                    if r.status_code != 200:
-                        break
-                    root = ET.fromstring(r.content)
-                    items = root.findall(".//item")
-                    print(f"  Items in feed: {len(items)}", flush=True)
-                    for item in items:
-                        title_node = item.find("title")
-                        title = title_node.text.strip() if (title_node is not None and title_node.text) else show
-                        link_node = item.find("link")
-                        link = link_node.text.strip() if (link_node is not None and link_node.text) else ""
-
-                        mp3 = extract_mp3_from_item(item, link)
-                        ep_id = link if link else title
-                        if mp3 and ep_id not in seen:
-                            seen.add(ep_id)
-                            notes = extract_show_notes(item)
-                            episodes.append({
-                                "id": ep_id,
-                                "show": show,
-                                "title": title,
-                                "mp3": mp3,
-                                "notes": notes
-                            })
-                            print(f"Found latest episode: {title}", flush=True)
-                            found = True
-                            break
-                    break
-                except Exception as e:
-                    print(f"Feed attempt {net_try+1} error {url}: {e}", flush=True)
-                    time.sleep(3)
-            if found:
-                break
-
-        if not found:
-            fallback_feeds = [
-                "https://www.am950radio.com/category/podcasts/feed/",
-                "https://www.am950radio.com/feed/"
-            ]
-            for fb_url in fallback_feeds:
-                try:
-                    r = requests.get(fb_url, headers=headers, timeout=15)
-                    print(f"Fallback feed {fb_url} for {show} (keywords: {keywords}) -> Status {r.status_code}", flush=True)
-                    if r.status_code == 200:
-                        root = ET.fromstring(r.content)
-                        items = root.findall(".//item")
-                        print(f"  Fallback items scanned: {len(items)}", flush=True)
-                        for item in items:
-                            if item_matches_show(item, keywords):
-                                title_node = item.find("title")
-                                title = title_node.text.strip() if (title_node is not None and title_node.text) else show
-                                link_node = item.find("link")
-                                link = link_node.text.strip() if (link_node is not None and link_node.text) else title
-                                mp3 = extract_mp3_from_item(item, link)
-                                if mp3 and link not in seen:
-                                    seen.add(link)
-                                    notes = extract_show_notes(item)
-                                    episodes.append({
-                                        "id": link,
-                                        "show": show,
-                                        "title": title,
-                                        "mp3": mp3,
-                                        "notes": notes
-                                    })
-                                    print(f"Found via {fb_url}: {title}", flush=True)
-                                    found = True
-                                    break
-                except Exception as e:
-                    print(f"Fallback feed error ({fb_url}): {e}", flush=True)
-                if found:
-                    break
-
-        if not found:
-            print(f"No active MP3 found for {show}", flush=True)
-
-    print(f"\nTotal episodes ready to check: {len(episodes)}", flush=True)
-    return episodes
-
-def cleanup_audio():
-    for path in [RAW_AUDIO_PATH] + glob.glob(f"{CHUNK_PREFIX}*.mp3"):
-        if os.path.exists(path):
-            try:
-                os.remove(path)
-            except Exception:
-                pass
-
-def download_and_prepare_audio(url):
-    print(f"Downloading MP3: {url}", flush=True)
+def download_and_prepare_rss_audio(url):
+    print(f"Downloading backup RSS MP3: {url}", flush=True)
     cleanup_audio()
     try:
         r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, stream=True, timeout=120)
@@ -271,36 +210,19 @@ def download_and_prepare_audio(url):
             for chunk in r.iter_content(chunk_size=1048576):
                 if chunk:
                     f.write(chunk)
-        if not os.path.exists(RAW_AUDIO_PATH):
-            return []
-
-        size_mb = os.path.getsize(RAW_AUDIO_PATH) / 1048576
-        print(f"Audio downloaded: {size_mb:.2f} MB", flush=True)
-
-        if shutil.which("ffmpeg"):
-            print("Preparing speech-optimized audio segment(s) via ffmpeg...", flush=True)
-            cmd = [
-                "ffmpeg", "-y", "-i", RAW_AUDIO_PATH,
-                "-ac", "1", "-ar", "16000", "-b:a", "24k",
-                "-f", "segment", "-segment_time", "2700", "-reset_timestamps", "1",
-                f"{CHUNK_PREFIX}%02d.mp3"
-            ]
-            subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-            chunks = sorted(glob.glob(f"{CHUNK_PREFIX}*.mp3"))
-            for c in chunks:
-                c_mb = os.path.getsize(c) / 1048576
-                print(f"  Segment ready: {c} ({c_mb:.2f} MB)", flush=True)
-            return chunks
-        else:
-            fallback = f"{CHUNK_PREFIX}00.mp3"
-            os.replace(RAW_AUDIO_PATH, fallback)
-            return [fallback]
+        cmd = [
+            "ffmpeg", "-y", "-i", RAW_AUDIO_PATH,
+            "-ac", "1", "-ar", "16000", "-b:a", "24k",
+            "-f", "segment", "-segment_time", "2700", "-reset_timestamps", "1",
+            f"{CHUNK_PREFIX}%02d.mp3"
+        ]
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        return sorted(glob.glob(f"{CHUNK_PREFIX}*.mp3"))
     except Exception as e:
-        print(f"Download/prepare failed: {e}", flush=True)
+        print(f"Backup RSS download failed: {e}", flush=True)
     return []
 
 def call_gemini_with_retry(client, contents, config):
-    # Prioritize gemini-3.5-flash-lite (most resilient to 503 spikes), then 3.5-flash and 3.8-flash
     models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
     for model in models:
         for attempt in range(1, 4):
@@ -325,13 +247,12 @@ def upload_file_and_wait(client, path):
         state = getattr(file_info.state, "name", str(file_info.state))
         if "ACTIVE" in state:
             return uploaded
-        print(f"Waiting for audio processing (state: {state})...", flush=True)
         time.sleep(3)
     return uploaded
 
-def generate_summary(show_name, title, notes, past_episodes, chunk_paths):
+def generate_summary(show_name, title, notes_block, past_episodes, chunk_paths, is_live=True):
     client = genai.Client(api_key=GEMINI_API_KEY, http_options=types.HttpOptions(timeout=300000.0))
-    today_str = datetime.datetime.now().strftime("%B %d, %Y")
+    today_str = datetime.datetime.now(CT_TZ).strftime("%B %d, %Y")
 
     if past_episodes:
         history_context = "RECENT PREVIOUS EPISODES AND TOPICS COVERED:\n"
@@ -340,7 +261,7 @@ def generate_summary(show_name, title, notes, past_episodes, chunk_paths):
     else:
         history_context = "No previous episode topic history recorded yet for this show."
 
-    notes_block = notes if notes else "No text show notes provided in RSS feed; rely strictly on the spoken audio."
+    source_note = "Live Over-the-Air Cirrus Stream (includes live station IDs, news breaks, and commercial spots)." if is_live else f"Backup RSS Podcast Upload. Notes: {notes_block}"
 
     if len(chunk_paths) > 1:
         print(f"Multi-part broadcast ({len(chunk_paths)} parts). Extracting detailed segment logs per part...", flush=True)
@@ -348,17 +269,17 @@ def generate_summary(show_name, title, notes, past_episodes, chunk_paths):
         for idx, c_path in enumerate(chunk_paths):
             offset_mins = idx * 45
             uploaded_part = upload_file_and_wait(client, c_path)
-            part_prompt = f"""Listen to Part {idx+1} of {len(chunk_paths)} of "{show_name} - {title}".
-This audio segment begins at minute {offset_mins:02d}:00 of the full broadcast (add {offset_mins} minutes to all local timestamps so timestamps reflect the full broadcast clock).
-Official Show Notes: {notes_block}
+            part_prompt = f"""Listen to Part {idx+1} of {len(chunk_paths)} of the AM950 broadcast "{show_name} - {title}".
+This audio segment begins at minute {offset_mins:02d}:00 of the recording (add {offset_mins} minutes to all local timestamps so timestamps reflect the full broadcast clock).
+Audio Context: {source_note}
 
 Produce a detailed chronological broadcast log covering:
-1. Every topic discussed with exact [MM:SS] start/end timestamps (do NOT round to 5-minute blocks).
+1. Every editorial topic discussed with exact [MM:SS] start/end timestamps (do NOT round to 5-minute blocks; note commercial/news break timestamps briefly).
 2. Every guest interviewed: full name, exact arrival timestamp, verbatim quote of how the host introduced them (whether the host stated why they are important to the topic, their relevant title, their background, and the topic to be discussed), key arguments, and verbatim quotes.
 3. Any callers (name, city, topic).
 4. Any mention of Heartland Signal / HeartlandSignal.com or reporters.
 5. Any external audio/video clips played on-air.
-6. Any derogatory remarks about rural Minnesotans, unsubstantiated conspiracy theories, sponsors/underwriters thanked, or FCC/decency issues.
+6. Any derogatory remarks about rural Minnesotans, unsubstantiated conspiracy theories, sponsors/underwriters thanked or heard in spots, or FCC/decency issues.
 Be exhaustive and strictly factual."""
             try:
                 log_text = call_gemini_with_retry(
@@ -374,10 +295,10 @@ Be exhaustive and strictly factual."""
                     pass
 
         combined_source = "\n\n".join(part_logs)
-        final_contents = [f"COMPLETE CHRONOLOGICAL BROADCAST LOG:\n\n{combined_source}\n\n" + build_master_prompt(show_name, title, today_str, notes_block, history_context)]
+        final_contents = [f"COMPLETE CHRONOLOGICAL BROADCAST LOG:\n\n{combined_source}\n\n" + build_master_prompt(show_name, title, today_str, source_note, history_context)]
     else:
         uploaded = upload_file_and_wait(client, chunk_paths[0])
-        final_contents = [uploaded, build_master_prompt(show_name, title, today_str, notes_block, history_context)]
+        final_contents = [uploaded, build_master_prompt(show_name, title, today_str, source_note, history_context)]
 
     print("Generating comprehensive memo...", flush=True)
     try:
@@ -393,22 +314,20 @@ Be exhaustive and strictly factual."""
             except Exception:
                 pass
 
-def build_master_prompt(show_name, title, today_str, notes_block, history_context):
+def build_master_prompt(show_name, title, today_str, source_note, history_context):
     return f"""You are the Executive Station & Editorial Director at AM950 Radio (KTNF) in Minneapolis-St. Paul, AND the Lead Digital Strategist / SEO Social Copy Expert for Heartland Signal.
 Today's Date: {today_str}
 Show Name: {show_name}
-Episode Title: {title}
-
-OFFICIAL PODCAST EPISODE NOTES (GROUND TRUTH METADATA):
-{notes_block}
+Broadcast Title: {title}
+Audio Source: {source_note}
 
 {history_context}
 
 CRITICAL COMPLETION, TIMESTAMP & ANTI-HALLUCINATION RULES:
 1. MANDATORY COMPLETION: You MUST output ALL 13 numbered sections from Section 1 through Section 13 completely. Keep each segment bullet in Section 4 crisp and concise (2–3 tight bullets per segment) so you never run out of space before completing Sections 5–13.
-2. Rely strictly on the full broadcast audio / chronological broadcast log from 00:00 to the end — pay close attention to the exact second/minute when the intro music ends and the first topic or guest interview begins.
+2. Rely strictly on the full broadcast audio / chronological broadcast log from 00:00 to the end — pay close attention to the exact second/minute when the top-of-hour ID/news ends, the show theme music plays, and the first topic or guest interview begins.
 3. NEVER round timestamps to arbitrary 5-minute blocks (such as "00:00 – 05:00") and NEVER invent generic filler summaries (such as "Host opens the show welcoming listeners and setting the stage for discussions"). State the exact [MM:SS] timestamp when each segment or guest actually starts speaking.
-4. Cross-reference with the OFFICIAL PODCAST EPISODE NOTES above. Every named guest, legislator, or topic listed in the Episode Notes MUST be accurately covered with their exact start timestamp and direct quotes.
+4. Distinguish between live show segments and commercial/news breaks.
 5. Never invent, extrapolate, or fabricate quotes, timestamps, or topics.
 
 ----------------------------------------------------------------------
@@ -474,7 +393,7 @@ DATE: {today_str}
 
 4. COMPREHENSIVE SEGMENT BREAKDOWN (EXACT MM:SS TIMESTAMPS):
    - Chronological breakdown starting from 00:00 with exact [MM:SS] start/end times (do NOT round to 5-minute blocks).
-   - Explicitly note when the theme music/intro ends and when the first guest or topic begins.
+   - Explicitly note when the top-of-hour ID/news ends, when theme music plays, and when each topic/guest or commercial break occurs.
    - Keep each segment concise (2–3 tight bullets covering core argument, policy/race stakes, and key claim) so all remaining sections fit completely.
 
 5. STORY CONTINUITY & REPEAT COVERAGE MONITOR:
@@ -482,7 +401,7 @@ DATE: {today_str}
    - Note whether this story has been covered previously on this show, if it is a continuing development, a brand new breaking topic, or an interview with a repeating guest.
 
 6. GUESTS, INTERVIEWS, HOST INTRO AUDIT & CALLERS:
-   - For EVERY named guest interviewed (including anyone listed in the Episode Notes), list their exact [MM:SS] appearance timestamp, key arguments, and direct quotes, AND include a **Host Introduction Audit** evaluating what the host actually said on-air before/as the guest joined:
+   - For EVERY named guest interviewed, list their exact [MM:SS] appearance timestamp, key arguments, and direct quotes, AND include a **Host Introduction Audit** evaluating what the host actually said on-air before/as the guest joined:
      * **1) Importance to Topic Explained:** [Pass / Missing] — Did the host explain why this guest is important or relevant to the topic? (Quote or note what was missed).
      * **2) Relevant Title Stated:** [Pass / Missing / N/A] — Did the host state the guest's title/role relevant to the topic?
      * **3) Guest Background Provided:** [Pass / Missing] — Did the host give listeners background/credentials on who the guest is?
@@ -504,7 +423,7 @@ DATE: {today_str}
     - Flag any unsubstantiated conspiracy theories, unevidenced allegations, or fringe claims made by hosts, guests, or callers. If none, state: "Clean - No unsubstantiated conspiracy theories detected."
 
 11. SPONSORS, UNDERWRITING & STATION PROMOTIONS:
-    - List every business, non-profit, union, or underwriter explicitly promoted or thanked.
+    - List every business, non-profit, union, or underwriter explicitly promoted, thanked, or heard in commercial spots.
 
 12. REGULATORY & FCC FLAGS:
     - Language, broadcast decency, personal attacks, or FCC compliance concerns. If clean, state: "Clean - No compliance flags noted."
@@ -513,7 +432,7 @@ DATE: {today_str}
     - Provide a single comma-separated list of 3 to 6 major topics/names discussed in this broadcast (for archiving and historical tracking).
 """
 
-def send_email(show_name, title, body, link):
+def send_email(show_name, title, body, source_footer):
     raw_recipients = re.split(r'[,;\n\r]+', EMAIL_RECIPIENT or "")
     recipients = [addr.strip().strip("<>") for addr in raw_recipients if "@" in addr]
     if "bjohnson@heartlandsignal.com" not in [r.lower() for r in recipients]:
@@ -522,12 +441,9 @@ def send_email(show_name, title, body, link):
     msg = MIMEMultipart()
     msg['From'] = EMAIL_SENDER
     msg['To'] = ", ".join(recipients)
+    msg['Subject'] = f"[AM950] {show_name} | {title}"
 
-    clean_sub = title.replace(show_name, "").strip(" -:|")
-    display_title = clean_sub if clean_sub else title
-    msg['Subject'] = f"[AM950] {show_name} | {display_title}"
-
-    msg.attach(MIMEText(body + f"\n\n---\nEpisode Link: {link}", 'plain'))
+    msg.attach(MIMEText(body + f"\n\n---\n{source_footer}", 'plain'))
 
     with smtplib.SMTP_SSL(SMTP_SERVER, SMTP_PORT, timeout=30) as s:
         s.login(EMAIL_SENDER, EMAIL_PASSWORD)
@@ -540,57 +456,130 @@ def extract_topics(summary_text):
         return match.group(1).replace("-", "").strip()
     return "General news and commentary"
 
-def main():
+def run_live_capture():
+    cfg = SHOW_CONFIGS.get(TARGET_SHOW)
+    if not cfg:
+        raise ValueError(f"Unknown TARGET_SHOW: {TARGET_SHOW}. Valid options: {list(SHOW_CONFIGS.keys())}")
+
+    show_name = cfg["name"]
+    now_ct = datetime.datetime.now(CT_TZ)
+    today_display = now_ct.strftime("%B %d, %Y")
+    today_iso = now_ct.strftime("%Y-%m-%d")
+
+    if TEST_MINUTES > 0:
+        title = f"Live Stream Test ({TEST_MINUTES} min) – {today_display}"
+        duration_mins = TEST_MINUTES
+    else:
+        title = f"Live Broadcast – {today_display}"
+        duration_mins = cfg["duration_mins"]
+        wait_for_airtime(cfg["start_hour"])
+
+    print(f"\n=== Starting Live Capture: {show_name} ({title}) ===", flush=True)
+    chunks = record_live_stream(duration_mins)
+    if not chunks:
+        raise RuntimeError(f"Failed to capture audio from live stream: {STREAM_URL}")
+
+    try:
+        history = load_json(HISTORY_FILE)
+        past_episodes = history.get(show_name, [])
+        summary = generate_summary(show_name, title, "", past_episodes, chunks, is_live=True)
+        send_email(show_name, title, summary, f"Source: Live Cirrus Stream ({STREAM_URL})")
+
+        if TEST_MINUTES == 0:
+            # Record in live_captured_log so morning RSS backup knows this show succeeded
+            live_log = load_json(LIVE_LOG_FILE)
+            if today_iso not in live_log:
+                live_log[today_iso] = []
+            if TARGET_SHOW not in live_log[today_iso]:
+                live_log[today_iso].append(TARGET_SHOW)
+            # Keep only last 14 days
+            for old_key in sorted(live_log.keys())[:-14]:
+                del live_log[old_key]
+            save_json(LIVE_LOG_FILE, live_log)
+
+            # Update topic history
+            topics = extract_topics(summary)
+            if show_name not in history:
+                history[show_name] = []
+            history[show_name].append({"date": today_iso, "title": title, "topics": topics})
+            history[show_name] = history[show_name][-15:]
+            save_json(HISTORY_FILE, history)
+    finally:
+        cleanup_audio()
+
+def run_rss_backup():
+    print("=== Running Morning RSS Safety-Net Sweep ===", flush=True)
+    now_ct = datetime.datetime.now(CT_TZ)
+    yesterday_iso = (now_ct - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+    today_iso = now_ct.strftime("%Y-%m-%d")
+
+    live_log = load_json(LIVE_LOG_FILE)
+    captured_yesterday = set(live_log.get(yesterday_iso, []))
+    print(f"Shows already captured live yesterday ({yesterday_iso}): {captured_yesterday or 'None'}", flush=True)
+
     if not os.path.exists(PROCESSED_FILE):
         with open(PROCESSED_FILE, "w") as f:
             f.write("")
-
     with open(PROCESSED_FILE, "r") as f:
         done = set(line.strip() for line in f if line.strip())
 
-    history = load_history()
-    candidates = get_recent_episodes()
-    pending = [ep for ep in candidates if ep["id"] not in done]
+    history = load_json(HISTORY_FILE)
+    headers = {"User-Agent": "Mozilla/5.0"}
 
-    if not pending:
-        print("All target shows already processed. Exiting cleanly.", flush=True)
-        return
+    for key, cfg in SHOW_CONFIGS.items():
+        show_name = cfg["name"]
+        if key in captured_yesterday:
+            print(f"Skipping {show_name} — already delivered via live Cirrus capture yesterday.", flush=True)
+            continue
 
-    print(f"Found {len(pending)} new episode(s) to process.", flush=True)
-    today_str = datetime.datetime.now().strftime("%Y-%m-%d")
-
-    for ep in pending:
-        show_name = ep["show"]
-        print(f"\n--- Processing: {show_name} - {ep['title']} ---", flush=True)
-        chunks = download_and_prepare_audio(ep["mp3"])
-        if chunks:
+        print(f"\nChecking backup RSS feed for missed show: {show_name}", flush=True)
+        for url in cfg["urls"]:
             try:
-                past_episodes = history.get(show_name, [])
-                summary = generate_summary(show_name, ep["title"], ep.get("notes", ""), past_episodes, chunks)
-                send_email(show_name, ep["title"], summary, ep["id"])
+                r = requests.get(url, headers=headers, timeout=15)
+                if r.status_code != 200:
+                    continue
+                root = ET.fromstring(r.content)
+                items = root.findall(".//item")
+                if not items:
+                    continue
+                item = items[0]
+                title_node = item.find("title")
+                title = title_node.text.strip() if (title_node is not None and title_node.text) else show_name
+                link_node = item.find("link")
+                link = link_node.text.strip() if (link_node is not None and link_node.text) else title
+                mp3 = extract_mp3_from_item(item, link)
 
-                with open(PROCESSED_FILE, "a") as f:
-                    f.write(ep["id"] + "\n")
-                print(f"Recorded ID: {ep['id']}", flush=True)
+                if mp3 and link not in done:
+                    print(f"Found missed episode in RSS: {title}", flush=True)
+                    chunks = download_and_prepare_rss_audio(mp3)
+                    if chunks:
+                        try:
+                            past_episodes = history.get(show_name, [])
+                            notes = extract_show_notes(item)
+                            summary = generate_summary(show_name, title, notes, past_episodes, chunks, is_live=False)
+                            send_email(show_name, f"[Backup RSS] {title}", summary, f"Backup Episode Link: {link}")
 
-                topics = extract_topics(summary)
-                if show_name not in history:
-                    history[show_name] = []
-                history[show_name].append({
-                    "date": today_str,
-                    "title": ep["title"],
-                    "topics": topics
-                })
-                history[show_name] = history[show_name][-15:]
-                save_history(history)
+                            with open(PROCESSED_FILE, "a") as f:
+                                f.write(link + "\n")
+                            done.add(link)
 
+                            topics = extract_topics(summary)
+                            if show_name not in history:
+                                history[show_name] = []
+                            history[show_name].append({"date": today_iso, "title": title, "topics": topics})
+                            history[show_name] = history[show_name][-15:]
+                            save_json(HISTORY_FILE, history)
+                        finally:
+                            cleanup_audio()
+                else:
+                    print(f"No new backup episode found for {show_name}.", flush=True)
+                break
             except Exception as e:
-                print(f"Processing error: {e}", flush=True)
-            finally:
-                cleanup_audio()
-        time.sleep(3)
-
-    print("\nBatch process complete.", flush=True)
+                print(f"Backup RSS check error for {show_name}: {e}", flush=True)
 
 if __name__ == "__main__":
-    main()
+    if RUN_MODE == "rss_backup":
+        run_rss_backup()
+    else:
+        run_live_capture()
+    print("\nProcess complete.", flush=True)
