@@ -1,11 +1,6 @@
 {
   "The Matt McNeil Show": [
     {
-      "date": "2026-11-21",
-      "title": "The Matt McNeil Show \u2013 November 20, 2026",
-      "topics": "Alaska Senate Race (Mary Peltola), Texas Lethal Injection Protocols, Stock Market AI Selloff, Aaron Kleinman (Heartland Signal), Nicole Mitchell Woodbury Dispute, Minnesota Vikings Mexico City Preview."
-    },
-    {
       "date": "2026-11-24",
       "title": "The Matt McNeil Show \u2013 November 23, 2026",
       "topics": "Give to the Max Day, Jenna Ray, Suterra StrongAllen wrongful arrest, Appleton Prairie Correctional Facility, Minnesota Paid Family Leave, Minnesota GOP legislative strategy."
@@ -74,14 +69,14 @@
       "date": "2026-12-17",
       "title": "The Matt McNeil Show \u2013 December 16, 2026",
       "topics": "Flowers Foods recall, aluminum fragments, banking sector stress, Liberation Day Tariffs, housing market index"
+    },
+    {
+      "date": "2026-12-18",
+      "title": "The Matt McNeil Show \u2013 December 17, 2026",
+      "topics": "Jeffrey Epstein files, Robert Garcia, Kirk Bangstad, Minocqua Brewing Company, Terry John Zila, veto override vote"
     }
   ],
   "The Gaily Show": [
-    {
-      "date": "2026-11-19",
-      "title": "Washington Blade White House Correspondent Joe Reberkenny",
-      "topics": "Transgender Day of Remembrance, Rita Hester, Washington Blade, LGBTQ+ Civil Rights, Twin Cities Community Events"
-    },
     {
       "date": "2026-11-20",
       "title": "Meera Rajput and Allen Morris",
@@ -151,14 +146,14 @@
       "date": "2026-12-17",
       "title": "Joe Reberkenny; Finding Your Faith While Queer",
       "topics": "Conversion Therapy, Timothy Schrader Rodriguez, LGBTQ+ Faith, Queer Spirituality, Supreme Court Free Speech."
+    },
+    {
+      "date": "2026-12-18",
+      "title": "Leila Stallone, Greater Minnesota Two-Spirit and LGBTQIA+ History Map Project",
+      "topics": "The Gaily Show, Leila Stallone, Minnesota Historical Society, Greater Minnesota TwoSpirit and LGBTQIA+ History Map Project, queer history, rural Minnesota."
     }
   ],
   "Native Roots Radio": [
-    {
-      "date": "2026-11-21",
-      "title": "Native Roots Radio \u2013 November 20, 2026",
-      "topics": "General news and commentary"
-    },
     {
       "date": "2026-11-24",
       "title": "Native Roots Radio \u2013 November 23, 2026",
@@ -228,6 +223,11 @@
       "date": "2026-12-17",
       "title": "Native Roots Radio \u2013 December 16, 2026",
       "topics": "Native Roots Radio, Dr. Stately, Native American Community Clinic, South Minneapolis healthcare, Indigenous community development"
+    },
+    {
+      "date": "2026-12-18",
+      "title": "Native Roots Radio \u2013 December 17, 2026",
+      "topics": "Native Roots Radio, Arvina Martin, Madison Common Council, Wisconsin politics, Epstein legislation, HoChunk Land."
     }
   ],
   "Politics Matters": [
