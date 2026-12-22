@@ -1,327 +1,58 @@
-{
-  "The Matt McNeil Show": [
-    {
-      "date": "2026-11-25",
-      "title": "The Matt McNeil Show \u2013 November 24, 2026",
-      "topics": "Flu vaccination rates, Patrick Coolican, sovereign immunity, Minnesota Legislature budget deficit, property taxes."
-    },
-    {
-      "date": "2026-12-01",
-      "title": "The Matt McNeil Show \u2013 November 30, 2026",
-      "topics": "Toy inflation, Sammit Patel, Muhammad Yousef, EPA lead azide Iowa, Subway sick leave surcharge."
-    },
-    {
-      "date": "2026-12-02",
-      "title": "The Matt McNeil Show \u2013 December 1, 2026",
-      "topics": "Donald Trump Jr., Chuck Schumer, Michael Caine, West Bank, Appleton facility."
-    },
-    {
-      "date": "2026-12-03",
-      "title": "The Matt McNeil Show \u2013 December 2, 2026",
-      "topics": "Epstein Files Transparency Act II, Supreme Court assault weapon bans, Strait of Hormuz conflict, Iowa munitions detonation, Nvidia chip trade sanctions, Nisswa mayoral race, Minnesota Timberwolves."
-    },
-    {
-      "date": "2026-12-04",
-      "title": "The Matt McNeil Show \u2013 December 3, 2026",
-      "topics": "Nvidia Senate Hearing, Dr. Joe Eastman, Measles and COVID19 Surges, Repo Market Liquidity Crunch, Tom Emmer AntiSomali Rhetoric, Blaine Minnesota Harassment Arrest"
-    },
-    {
-      "date": "2026-12-05",
-      "title": "The Matt McNeil Show \u2013 December 4, 2026",
-      "topics": "General news and commentary"
-    },
-    {
-      "date": "2026-12-08",
-      "title": "The Matt McNeil Show \u2013 December 7, 2026",
-      "topics": "Craig Bell, Hennepin County Attorney, Elko New Market, Michael Brodkorb, Minnesota Vikings, Golden Globe Nominations"
-    },
-    {
-      "date": "2026-12-09",
-      "title": "The Matt McNeil Show \u2013 December 8, 2026",
-      "topics": "General news and commentary"
-    },
-    {
-      "date": "2026-12-11",
-      "title": "The Matt McNeil Show \u2013 December 10, 2026",
-      "topics": "Israel political crisis, Netanyahu departure, Minnesota paid family leave, KSTP media bias, sports betting addiction, measles outbreaks."
-    },
-    {
-      "date": "2026-12-12",
-      "title": "The Matt McNeil Show \u2013 December 11, 2026",
-      "topics": "Milwaukee mass shooting, government shutdown, shortterm funding bill, Tammy Duckworth, John Barrasso, US Bank Stadium concessions"
-    },
-    {
-      "date": "2026-12-15",
-      "title": "The Matt McNeil Show \u2013 December 14, 2026",
-      "topics": "San Francisco CBP shooting, Supreme Court religious materials ruling, Minnesota GOP chair election, DHS Minneapolis accountability, fake ICE agent southern Minnesota."
-    },
-    {
-      "date": "2026-12-16",
-      "title": "The Matt McNeil Show \u2013 December 15, 2026",
-      "topics": "Artificial intelligence, cyber attacks, state insurance systems, G20 summit, mathematics breakthroughs"
-    },
-    {
-      "date": "2026-12-17",
-      "title": "The Matt McNeil Show \u2013 December 16, 2026",
-      "topics": "Flowers Foods recall, aluminum fragments, banking sector stress, Liberation Day Tariffs, housing market index"
-    },
-    {
-      "date": "2026-12-18",
-      "title": "The Matt McNeil Show \u2013 December 17, 2026",
-      "topics": "Jeffrey Epstein files, Robert Garcia, Kirk Bangstad, Minocqua Brewing Company, Terry John Zila, veto override vote"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "The Matt McNeil Show \u2013 December 18, 2026",
-      "topics": "Arkansas bar exam grading scandal, Chief Justice Baker, Sarah Huckabee Sanders, Operation Cluster, Tim Walz farewell address, Minnesota Vikings vs. Detroit Lions."
-    }
-  ],
-  "The Gaily Show": [
-    {
-      "date": "2026-11-24",
-      "title": "Guests: Maria Bustillos, Ilana Masad",
-      "topics": "Flaming Hydra, Maria Bustillos, Ilana Masad, queer literature, independent journalism, Texas genderaffirming care lawsuits."
-    },
-    {
-      "date": "2026-11-25",
-      "title": "WI State Rep. Ryan Spaude, Thomas Bevan, Tammye Nash",
-      "topics": "Ryan Spaude, Wisconsin State Legislature, Chanhassen Dinner Theatres, Thomas Bevan, Tammye Nash, Dallas Voice, LGBTQ+ Media, Affordability, Cost of Living."
-    },
-    {
-      "date": "2026-11-26",
-      "title": "Brianne Brinker; Jake Wittich",
-      "topics": "Brianne Brinker, Jake Wittich, *Skating Out of the Vault*, Windy City Times, NCAA athletics, transgender sports bans."
-    },
-    {
-      "date": "2026-12-01",
-      "title": "Updates on Gender Affirming Care; what Spain elections mean for LGBT communities",
-      "topics": "Genderaffirming care, Massachusetts healthcare, Base State Health, Andrea Joy Campbell, Spain elections, Vox party, LGBTQ+ rights in Europe."
-    },
-    {
-      "date": "2026-12-02",
-      "title": "Dr. Tim Jon Semmerling",
-      "topics": "World AIDS Day, UNICEF, pediatric HIV, global health funding cuts, Dr. Tim Jon Semmerling, HIV criminalization, capital punishment jurisprudence, medical discrimination."
-    },
-    {
-      "date": "2026-12-03",
-      "title": "Immigration Assault Updates; Joe Reberkenny of the Washington Blade",
-      "topics": "Operation Midway Blitz, Operation Metro Surge, Joe Reberkenny, Washington Blade, immigration enforcement, federal prosecution, Open Eye Theater, public health policy."
-    },
-    {
-      "date": "2026-12-08",
-      "title": "The Queer Nutcracker",
-      "topics": "The Gaily Show, Open Eye Theater, Washington State LGBTQ youth laws, youth homelessness, Ballet Collaboratory, Zoe Enrow, The Queer Nutcracker."
-    },
-    {
-      "date": "2026-12-09",
-      "title": "Friend of Dorothy cocktail lounge in Chicago",
-      "topics": "* Friends of Dorothy Hospitality, Rep. Joanna Wailey, Anthony Constantino, Wisconsin Ballot Referendums, LGBTQ+ Hospitality Labor Standards, Conversion Therapy Restrictions"
-    },
-    {
-      "date": "2026-12-11",
-      "title": "Kirk Bangstad of Mincoqua Brewing Co.",
-      "topics": "Kirk Bangstad, Minocqua Brewing Company, Progressive Economics, WeFunder, Corporate Political Spending, Consumer Boycotts."
-    },
-    {
-      "date": "2026-12-15",
-      "title": "Sam Huneke\u2019s Monthly Visit",
-      "topics": "Sam Huneke, postwar Germany, denazification, democratic institutional decay, political extremism, midwestern state legislatures."
-    },
-    {
-      "date": "2026-12-16",
-      "title": "Uchechukwu Onwa",
-      "topics": "Uchechukwu Onwa, Black Diaspora Liberty Initiative, LGBTQ+ Migrants, Immigration Enforcement, Hennepin County, Operation Metro Surge."
-    },
-    {
-      "date": "2026-12-17",
-      "title": "Joe Reberkenny; Finding Your Faith While Queer",
-      "topics": "Conversion Therapy, Timothy Schrader Rodriguez, LGBTQ+ Faith, Queer Spirituality, Supreme Court Free Speech."
-    },
-    {
-      "date": "2026-12-18",
-      "title": "Leila Stallone, Greater Minnesota Two-Spirit and LGBTQIA+ History Map Project",
-      "topics": "The Gaily Show, Leila Stallone, Minnesota Historical Society, Greater Minnesota TwoSpirit and LGBTQIA+ History Map Project, queer history, rural Minnesota."
-    },
-    {
-      "date": "2026-12-19",
-      "title": "December Book Reviews with Ilana Masad",
-      "topics": "Ilana Masad, LGBTQ+ Literature, Independent Bookstores, Bookshop.org, Queer Holiday Book Reviews."
-    },
-    {
-      "date": "2026-12-21",
-      "title": "Live Broadcast \u2013 December 21, 2026",
-      "topics": "Wisconsin LGBTQ History Project, Michael Takkash, Pendarvis Mineral Point, Northern Wisconsin Census Data, Industrial Sailor Bars"
-    }
-  ],
-  "Native Roots Radio": [
-    {
-      "date": "2026-12-01",
-      "title": "Native Roots Radio \u2013 November 30, 2026",
-      "topics": "Kelly Applegate, Charlie Thayer, Bob Blake, Mille Lacs Band of Ojibwe, Red Lake Nation, Indigenous Energy Sovereignty"
-    },
-    {
-      "date": "2026-12-02",
-      "title": "Native Roots Radio \u2013 December 1, 2026",
-      "topics": "* Rep. Heather Keeler, Pipeline Legislation, Pipestone Pipeline, Line 5, Native American Art, Indigenous Sovereignty"
-    },
-    {
-      "date": "2026-12-03",
-      "title": "Native Roots Radio \u2013 December 2, 2026",
-      "topics": "Arvina Martin, Wisconsin politics, tribal sovereignty, animal testing, public health."
-    },
-    {
-      "date": "2026-12-04",
-      "title": "Native Roots Radio \u2013 December 3, 2026",
-      "topics": "Animal Testing, University of Minnesota, Renewable Energy, Solar Bear (Bob Blake), Indigenous Sovereignty"
-    },
-    {
-      "date": "2026-12-05",
-      "title": "Native Roots Radio \u2013 December 4, 2026",
-      "topics": "Mary Kunesh, Data Centers, Ojibwe Highway Signage, 2026 Election Outcomes, Indigenous Media, NCNASL"
-    },
-    {
-      "date": "2026-12-09",
-      "title": "Native Roots Radio \u2013 December 8, 2026",
-      "topics": "* Gwen Leaffe Carr, Bob Blake, Clean Energy Economics, Section 106 Tribal Consultation, Native American Voting Rights Act, Minnesota Sports"
-    },
-    {
-      "date": "2026-12-10",
-      "title": "Native Roots Radio \u2013 December 9, 2026",
-      "topics": "Native Roots Radio, Bemidji State University, Ojibwe education, Geraldine Russ, Native Barbie, Turtle Island news."
-    },
-    {
-      "date": "2026-12-11",
-      "title": "Native Roots Radio \u2013 December 10, 2026",
-      "topics": "Arvina Martin, Emerge Wisconsin, Wisconsin politics, Minnesota Vikings, NFL sports culture, Indigenous leadership."
-    },
-    {
-      "date": "2026-12-12",
-      "title": "Native Roots Radio 12.11.2026",
-      "topics": "Native Roots Radio, Mary Kunesh, Minnesota Senate, tribal advocacy, sacred animals, Wendy Pilot"
-    },
-    {
-      "date": "2026-12-15",
-      "title": "Native Roots Radio \u2013 December 14, 2026",
-      "topics": "Native Roots Radio, Standing Rock, AM950, Jim Pounds, Gaily Show, Indigenous Media Sovereignty"
-    },
-    {
-      "date": "2026-12-16",
-      "title": "Native Roots Radio \u2013 December 15, 2026",
-      "topics": "Hennepin County prosecution, Border Patrol agent Jesus Ochoa, Alex Pretty shooting, FEMA disaster aid, solar energy, Minnesota Vikings, sports gambling."
-    },
-    {
-      "date": "2026-12-17",
-      "title": "Native Roots Radio \u2013 December 16, 2026",
-      "topics": "Native Roots Radio, Dr. Stately, Native American Community Clinic, South Minneapolis healthcare, Indigenous community development"
-    },
-    {
-      "date": "2026-12-18",
-      "title": "Native Roots Radio \u2013 December 17, 2026",
-      "topics": "Native Roots Radio, Arvina Martin, Madison Common Council, Wisconsin politics, Epstein legislation, HoChunk Land."
-    },
-    {
-      "date": "2026-12-19",
-      "title": "Native Roots Radio \u2013 December 18, 2026",
-      "topics": "Mary Kunesh, Native Roots Radio, Minnesota legislature, Native education, solar energy"
-    },
-    {
-      "date": "2026-12-21",
-      "title": "Live Broadcast \u2013 December 21, 2026",
-      "topics": "Native Roots Radio, sex trafficking in Indian Country, Minnesota Vikings, municipal public safety, House bill 33310, Minnesota Timberwolves"
-    }
-  ],
-  "Politics Matters": [
-    {
-      "date": "2026-11-17",
-      "title": "Episode 121 of Politics Matters with Bruce Klopfleisch",
-      "topics": "General news and commentary"
-    },
-    {
-      "date": "2026-11-24",
-      "title": "Episode 122 of Politics Matters with Bruce Klopfleisch",
-      "topics": "Senate leadership powers, lame duck session, corporate campaign finance, Montana political contributions, Citizens United, corporate charters."
-    },
-    {
-      "date": "2026-12-01",
-      "title": "Episode 123 of f Politics Matters with Bruce Klopfleisch",
-      "topics": "Bipartisan American Affordability and Jobs Act (BAAJA), Amy Klobuchar, permitting reform, singleissue bills, congressional stock trading ban, omnibus legislation"
-    },
-    {
-      "date": "2026-12-08",
-      "title": "Episode 124 of Politics Matters with Bruce Klopfleisch",
-      "topics": "Chuck Schumer, Senate leadership, Baja Bill, progressive politics, Medicare for All, foreign policy, AM950 Radio"
-    },
-    {
-      "date": "2026-12-15",
-      "title": "Episode 125 of Politics Matters with Bruce Klopfleisch",
-      "topics": "Chuck Schumer, Alexandria OcasioCortez (AOC), Senate filibuster, Senate rules, jobs report, New York Senate race 2028"
-    }
-  ],
-  "Ghostbox Radio with Greg Bakun": [
-    {
-      "date": "2026-11-19",
-      "title": "GhostBox Radio \u2013 The Paranormal Panel Discusses Capturing Bigfoot 11.11.26",
-      "topics": "Bigfoot, Capturing Bigfoot documentary, PattersonGimlin film, Dr. Jeff Meldrum, Sasquatch, Paranormal Panel"
-    },
-    {
-      "date": "2026-11-24",
-      "title": "GhostBox Radio \u2013 The JFK Assasination Conspiracy w/ Michael J Worden 11.23.26",
-      "topics": "JFK Assassination, Michael J. Worden, Warren Commission, Lee Harvey Oswald, Ballistic Evidence, Historical Conspiracy Theories"
-    },
-    {
-      "date": "2026-11-25",
-      "title": "GhostBox Radio \u2013 Guns and Dust Book 1 w/ Author Joe Prosit 11.24.26",
-      "topics": "Joe Prosit, Guns and Dust Book 1: From Dust We Rise, Twin Cities Con, Brainerd Minnesota, Fantasy WorldBuilding, Ghostbox Radio"
-    },
-    {
-      "date": "2026-11-26",
-      "title": "GhostBox Radio \u2013 Revisiting the Theatre in the Round Halloween Investigation 11.25.26",
-      "topics": "Theatre in the Round, Halloween Paranormal Investigation, Minneapolis History, Residual Energy, Spirit Box Sessions, GhostBox Radio"
-    },
-    {
-      "date": "2026-12-01",
-      "title": "GhostBox Radio \u2013 US Presidents and UFOs w/ Author Paul Blake Smith 11.30.26",
-      "topics": "Paul Blake Smith, UFOs, Cape Girardeau Missouri 1941 crash, US Presidents, Eisenhower, Nixon, FDR, George C. Marshall."
-    },
-    {
-      "date": "2026-12-02",
-      "title": "GhostBox Radio \u2013 Loose Shoes: Navigating a Life in Writing w/Author Darby Harn 12.01.26",
-      "topics": "Darby Harn, Loose Shoes: Navigating a Life in Writing, Creative Writing Process, Twin Cities Con, Literature"
-    },
-    {
-      "date": "2026-12-04",
-      "title": "GhostBox Radio \u2013 One Question Psychic Readings with Psychic Medium Debbie Romero 12.02.26",
-      "topics": "GhostBox Radio, Greg Bakun, Debbie Romero, Psychic Medium, OneQuestion Readings, Paranormal Radio"
-    },
-    {
-      "date": "2026-12-05",
-      "title": "GhostBox Radio \u2013 Casual Friday 12.04.26",
-      "topics": "Zak Bagans The Haunted Museum, Bobby Mackey's Music World, Paranormal Tourism, Las Vegas Commercial Attractions, Group Manifestation, Psychological Priming"
-    },
-    {
-      "date": "2026-12-09",
-      "title": "GhostBox Radio \u2013 Resolving Paranormal Problems w/ Nelly & Kaedrich Olsen 12.08.26",
-      "topics": "Kaedrich Olsen, Nelly Olsen, Spirit Box, Resolving Paranormal Problems, Spiritual Warfare, Crossing Over Spirits"
-    },
-    {
-      "date": "2026-12-12",
-      "title": "GhostBox Radio \u2013 Casual Friday 12.11.2026",
-      "topics": "GhostBox Radio, Greg Bakun, Minneapolis Trolley Tours, Historic Pillsbury Club, Twin Cities Weather, Cryptids, Bigfoot, Pepy, Casual Friday."
-    },
-    {
-      "date": "2026-12-16",
-      "title": "GhostBox Radio \u2013 A Black Heart Unbroken w/ Jennifer Prettyman & Joe Prosit 12.15.26",
-      "topics": "* A Black Heart Unbroken, Jennifer Prettyman, Joe Prosit, Stillwater Warden's House Museum, Minnesota Film Industry, Artificial Intelligence in Film"
-    },
-    {
-      "date": "2026-12-17",
-      "title": "GhostBox Radio \u2013 One Question Psychic Readings with Psychic Medium Victor Paruta 12.16.26",
-      "topics": "Victor Paruta, GhostBox Radio, Greg Bakun, Psychic Medium, One Question Readings, Mysterious Adventures Tours"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "GhostBox Radio \u2013  Casual Friday 12.18.26",
-      "topics": "Greg Bakun, Casual Friday, Minneapolis winter weather, holiday traditions, winter driving safety, Mystic Adventure Tours Greece, paranormal media salaries."
-    }
-  ]
-}
+[
+  {
+    "date": "2026-12-21",
+    "show": "The Gaily Show",
+    "title": "Michael Takach",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Michael Takach"
+    ],
+    "topics": [
+      "Family Planning and Demographic Trends",
+      "Economic Policies and Welfare",
+      "Minnesota Politics",
+      "Wisconsin LGBTQ History"
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "show": "The Matt McNeil Show",
+    "title": "The Matt McNeil Show \u2013 December 21, 2026",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [],
+    "topics": [
+      "Winter Weather & Holiday Travel",
+      "Pop Culture & Cinema",
+      "Geopolitics & Domestic Politics",
+      "Religion & Christmas History"
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "show": "Native Roots Radio",
+    "title": "Native Roots Radio \u2013 December 21, 2026",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Misko Giiwiiwan"
+    ],
+    "topics": [
+      "Winter Solstice"
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "show": "Ghostbox Radio with Greg Bakun",
+    "title": "GhostBox Radio \u2013  Casual Friday 12.18.26",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [],
+    "topics": [
+      "Seasonal Haunts and Winter Folklore",
+      "Historical Hauntings and Architecture",
+      "Listener-Submitted Paranormal Experiences"
+    ]
+  }
+]
