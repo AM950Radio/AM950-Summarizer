@@ -26,7 +26,7 @@ except ImportError:
 # ==========================================
 TZ = ZoneInfo("America/Chicago")
 STATION_NAME = "AM950"
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 STREAM_URL = os.environ.get("AM950_STREAM_URL", "https://ice25.securenetsystems.net/KTNF")
 
