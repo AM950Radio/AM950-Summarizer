@@ -216,7 +216,7 @@ def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date
             "Use exact MM:SS timestamps from 00:00 through the end of the broadcast."
         )
 
-       memo_prompt = (
+        memo_prompt = (
             f"Listen to this {STATION_NAME} broadcast of '{show_name}' ({label}) from {air_date}. "
             f"{offset_note} "
             "IGNORE any Associated Press (AP) news updates, top-of-the-hour/bottom-of-the-hour newscasts, "
