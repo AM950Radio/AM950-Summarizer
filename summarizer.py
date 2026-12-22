@@ -257,7 +257,10 @@ def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date
     summary_text = ("\n\n" + "=" * 60 + "\n\n").join(part_memos)
 
     # Single combined structured JSON extraction across the merged memo
-    jFor "candidates": ONLY include legally qualified political candidates who ACTUALLY APPEARED on the broadcast (Interview, Call-in, or played Audio Clip of their voice). Do NOT include candidates who were merely mentioned, discussed, or critiqued by the host. If none appeared, return "candidates": [].
+    json_prompt = f"""
+Based on the full broadcast memo below for "{show_name}" ({air_date}), extract ONE combined structured JSON object (merging guests, topics, candidates, and calls across all hours without duplicating the same guest).
+IGNORE any Associated Press (AP) news updates, top-of-the-hour/bottom-of-the-hour newscasts, commercials, weather forecasts, or station promos—do NOT include them in guests, topics, or candidates.
+For "candidates": ONLY include legally qualified political candidates who ACTUALLY APPEARED on the broadcast (Interview, Call-in, or played Audio Clip of their voice). Do NOT include candidates who were merely mentioned, discussed, or critiqued by the host. If none appeared, return "candidates": [].
 {{
   "episode_title": "concise descriptive title",
   "guests": [
