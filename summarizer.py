@@ -216,16 +216,26 @@ def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date
             "Use exact MM:SS timestamps from 00:00 through the end of the broadcast."
         )
 
-        memo_prompt = (
+       memo_prompt = (
             f"Listen to this {STATION_NAME} broadcast of '{show_name}' ({label}) from {air_date}. "
             f"{offset_note} "
             "IGNORE any Associated Press (AP) news updates, top-of-the-hour/bottom-of-the-hour newscasts, "
-            "commercials, weather forecasts, and station IDs/promos—do NOT include them in the summary, "
-            "topics, or guests. Only summarize the actual host program and its segments. "
-            "Provide a clear producer memo with: (1) Executive Summary, (2) Segment-by-Segment "
-            "Timeline with timestamps, (3) Guests (name, title, short synopsis), "
-            "(4) Any Political Candidates mentioned/appearing with race and exact airtime, "
-            "and (5) Listener Calls summary."
+            "commercials (except when logging sponsors in Section 11), weather forecasts, and station IDs/promos "
+            "when writing the editorial summary, topics, and guests. Only summarize the actual host program and its segments.\n\n"
+            "Produce a comprehensive producer memo using EXACTLY these 13 numbered sections:\n"
+            "1. SOCIAL EXCERPTS & PROMOTIONAL COPY\n"
+            "2. YOUTUBE HEADLINES (HIGH-CTR & SHORTS PACKAGING)\n"
+            "3. EXECUTIVE SUMMARY\n"
+            "4. COMPREHENSIVE SEGMENT BREAKDOWN (EXACT MM:SS TIMESTAMPS)\n"
+            "5. STORY CONTINUITY & REPEAT COVERAGE MONITOR\n"
+            "6. GUESTS, INTERVIEWS, HOST INTRO AUDIT & CALLERS\n"
+            "7. HEARTLAND SIGNAL MONITORING (HeartlandSignal.com)\n"
+            "8. PLAYED CLIPS & RECORDED ACTUALITY\n"
+            "9. RURAL MINNESOTAN TONE & SENSITIVITY MONITOR\n"
+            "10. CONSPIRACY THEORIES & UNSUPPORTED CLAIMS\n"
+            "11. SPONSORS, UNDERWRITING & STATION PROMOTIONS\n"
+            "12. REGULATORY & FCC FLAGS (only flag actual candidate appearances/voices/call-ins, NOT mere news mentions)\n"
+            "13. KEY TOPICS INDEX\n"
         )
         memo_resp = generate_with_retry(
             client,
@@ -247,9 +257,7 @@ def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date
     summary_text = ("\n\n" + "=" * 60 + "\n\n").join(part_memos)
 
     # Single combined structured JSON extraction across the merged memo
-    json_prompt = f"""
-Based on the full broadcast memo below for "{show_name}" ({air_date}), extract ONE combined structured JSON object (merging guests, topics, candidates, and calls across all hours without duplicating the same guest).
-IGNORE any Associated Press (AP) news updates, top-of-the-hour/bottom-of-the-hour newscasts, commercials, weather forecasts, or station promos—do NOT include them in guests, topics, or candidates.
+    jFor "candidates": ONLY include legally qualified political candidates who ACTUALLY APPEARED on the broadcast (Interview, Call-in, or played Audio Clip of their voice). Do NOT include candidates who were merely mentioned, discussed, or critiqued by the host. If none appeared, return "candidates": [].
 {{
   "episode_title": "concise descriptive title",
   "guests": [
