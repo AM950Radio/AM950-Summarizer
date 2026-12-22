@@ -471,4 +471,117 @@ def process_and_deliver(client, spreadsheet, show_key: str, audio_path: Path, ai
         "date": air_date,
         "show": show_name,
         "title": episode_title,
-        "
+        "is_repeat": is_repeat,
+        "original_air_date": orig_date if is_repeat else None,
+        "guests": [g.get("name", "") for g in extracted.get("guests", [])],
+        "topics": [t.get("primary_topic", "") for t in extracted.get("topics", [])],
+    })
+    save_json(HISTORY_PATH, history)
+
+    captured = load_json(CAPTURED_LOG_PATH, {})
+    captured[f"{air_date}_{show_key}"] = True
+    save_json(CAPTURED_LOG_PATH, captured)
+
+
+# ==========================================
+# CAPTURE MODES
+# ==========================================
+def run_live(client, spreadsheet, target_show: str, test_minutes: int):
+    cfg = SHOW_CONFIG[target_show]
+    now = datetime.now(TZ)
+    scheduled = now.replace(hour=cfg["air_hour"], minute=cfg["air_minute"], second=0, microsecond=0)
+    late_mins = int((now - scheduled).total_seconds() // 60)
+
+    if test_minutes == 0 and late_mins > LATE_START_THRESHOLD_MINS:
+        print(
+            f"ABORTING live capture: Runner started {late_mins} min late "
+            f"({now.strftime('%I:%M %p %Z')} vs {scheduled.strftime('%I:%M %p %Z')} airtime). "
+            "Morning RSS backup will catch this episode."
+        )
+        return
+
+    duration = test_minutes if test_minutes > 0 else cfg["duration_mins"]
+    audio_path = Path(f"/tmp/{target_show}_live.mp3")
+    print(f"Capturing {cfg['name']} for {duration} minutes...")
+    cmd = [
+        "ffmpeg", "-y", "-i", STREAM_URL,
+        "-t", str(duration * 60),
+        "-acodec", "libmp3lame", "-b:a", "64k",
+        str(audio_path),
+    ]
+    subprocess.run(cmd, check=True)
+    process_and_deliver(client, spreadsheet, target_show, audio_path, now.strftime("%Y-%m-%d"), duration)
+
+
+def run_rss_backup(client, spreadsheet):
+    print("=== Running Morning RSS Safety-Net Sweep ===")
+    captured = load_json(CAPTURED_LOG_PATH, {})
+    yesterday = (datetime.now(TZ) - timedelta(days=1)).strftime("%Y-%m-%d")
+
+    for show_key, cfg in SHOW_CONFIG.items():
+        if captured.get(f"{yesterday}_{show_key}"):
+            print(f"Skipping {cfg['name']} ({yesterday}) - already captured live.")
+            continue
+
+        rss_urls = cfg.get("urls", [])
+        if not rss_urls:
+            continue
+
+        found_item = None
+        for rss_url in rss_urls:
+            try:
+                resp = requests.get(rss_url, timeout=20)
+                if resp.status_code != 200:
+                    continue
+                root = ET.fromstring(resp.content)
+                item = root.find("./channel/item")
+                if item is not None:
+                    enclosure = item.find("enclosure")
+                    if enclosure is not None and enclosure.attrib.get("url"):
+                        found_item = (
+                            item.findtext("title") or cfg["name"],
+                            enclosure.attrib["url"],
+                        )
+                        print(f"Found RSS feed for {cfg['name']}: {rss_url}")
+                        break
+            except Exception:
+                continue
+
+        if not found_item:
+            print(f"No valid RSS episode found for {cfg['name']}.")
+            continue
+
+        title, audio_url = found_item
+        try:
+            audio_path = Path(f"/tmp/{show_key}_rss.mp3")
+            with requests.get(audio_url, stream=True, timeout=60) as r:
+                r.raise_for_status()
+                with open(audio_path, "wb") as f:
+                    for chunk in r.iter_content(chunk_size=8192):
+                        f.write(chunk)
+
+            process_and_deliver(
+                client, spreadsheet, show_key, audio_path, yesterday, cfg["duration_mins"], episode_title_hint=title
+            )
+        except Exception as e:
+            print(f"RSS backup download/processing error for {cfg['name']}: {e}")
+
+
+def main():
+    print("--- AM950 Broadcast Monitor Starting ---")
+    api_key = os.environ["GEMINI_API_KEY"]
+    run_mode = os.environ.get("RUN_MODE", "live").strip()
+    target_show = os.environ.get("TARGET_SHOW", "gaily").strip()
+    test_minutes = int(os.environ.get("TEST_MINUTES", "0") or 0)
+
+    client = genai.Client(api_key=api_key)
+    spreadsheet = get_sheets_client()
+
+    if run_mode == "rss_backup":
+        run_rss_backup(client, spreadsheet)
+    else:
+        run_live(client, spreadsheet, target_show, test_minutes)
+
+
+if __name__ == "__main__":
+    main()
