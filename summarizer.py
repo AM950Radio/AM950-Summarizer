@@ -174,6 +174,23 @@ def split_audio_into_chunks(audio_path: Path, chunk_mins: int = 60) -> list[Path
     return sorted(audio_path.parent.glob(f"{audio_path.stem}_part*.mp3"))
 
 
+def generate_with_retry(client, model, contents, config=None, retries: int = 3, delay: int = 15):
+    for attempt in range(1, retries + 1):
+        try:
+            kwargs = {"model": model, "contents": contents}
+            if config:
+                kwargs["config"] = config
+            return client.models.generate_content(**kwargs)
+        except Exception as e:
+            if "503" in str(e) or "UNAVAILABLE" in str(e):
+                if attempt < retries:
+                    wait_secs = delay * attempt
+                    print(f"Gemini 503 busy (attempt {attempt}/{retries}) — retrying in {wait_secs}s...")
+                    time.sleep(wait_secs)
+                    continue
+            raise
+
+
 def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date: str, duration_mins: int = 60):
     if duration_mins > 65:
         print(f"Show is {duration_mins} min (>65 min) — splitting into 1-hour chunks...")
@@ -210,9 +227,10 @@ def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date
             "(4) Any Political Candidates mentioned/appearing with race and exact airtime, "
             "and (5) Listener Calls summary."
         )
-        memo_resp = client.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=[uploaded, memo_prompt],
+        memo_resp = generate_with_retry(
+            client,
+            GEMINI_MODEL,
+            [uploaded, memo_prompt],
             config={"max_output_tokens": 8192},
         )
         part_text = memo_resp.text or ""
@@ -268,15 +286,25 @@ IGNORE any Associated Press (AP) news updates, top-of-the-hour/bottom-of-the-hou
 BROADCAST MEMO:
 {summary_text}
 """
-    json_resp = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=json_prompt,
+    json_resp = generate_with_retry(
+        client,
+        GEMINI_MODEL,
+        json_prompt,
         config={"response_mime_type": "application/json"},
     )
     try:
         extracted = json.loads(json_resp.text)
     except Exception:
-        extracted = {"episode_title": f"{show_name} ({air_date})", "guests": [], "topics": [], "candidates": [], "calls": []}
+        extracted = {}
+
+    if not isinstance(extracted, dict):
+        extracted = {}
+    extracted.setdefault("episode_title", f"{show_name} ({air_date})")
+    for key in ("guests", "topics", "candidates", "calls"):
+        items = extracted.get(key, [])
+        if not isinstance(items, list):
+            items = []
+        extracted[key] = [i for i in items if isinstance(i, dict)]
 
     return summary_text.strip(), extracted
 
@@ -298,7 +326,7 @@ def detect_repeat_broadcast(
     if any(kw in title_lower for kw in REPEAT_KEYWORDS):
         orig_date = None
         for ep in reversed(history):
-            if ep.get("show") == show_name and ep.get("title", "").lower() == title_lower:
+            if isinstance(ep, dict) and ep.get("show") == show_name and ep.get("title", "").lower() == title_lower:
                 orig_date = ep.get("date")
                 break
         return {
@@ -310,7 +338,7 @@ def detect_repeat_broadcast(
 
     show_history = [
         ep for ep in history
-        if ep.get("show") == show_name and not ep.get("is_repeat", False)
+        if isinstance(ep, dict) and ep.get("show") == show_name and not ep.get("is_repeat", False)
     ][-lookback_limit:]
 
     if not show_history:
@@ -325,8 +353,8 @@ def detect_repeat_broadcast(
                 "reason": "Exact episode title match in episode_history.json",
             }
 
-    current_guests = [g.get("name", "") for g in extracted_data.get("guests", [])]
-    current_topics = [t.get("primary_topic", "") for t in extracted_data.get("topics", [])]
+    current_guests = [g.get("name", "") for g in extracted_data.get("guests", []) if isinstance(g, dict)]
+    current_topics = [t.get("primary_topic", "") for t in extracted_data.get("topics", []) if isinstance(t, dict)]
     if not current_guests and not current_topics:
         return {"is_repeat": False, "confidence": "none", "original_air_date": None, "reason": "No guests/topics to compare."}
 
@@ -345,13 +373,15 @@ RECENT HISTORY: {json.dumps(compact_history)}
 Respond strictly as JSON:
 {{"is_repeat": true/false, "confidence": "high" | "medium" | "none", "original_air_date": "YYYY-MM-DD" or null, "reason": "brief explanation"}}
 """
-    resp = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=prompt,
+    resp = generate_with_retry(
+        client,
+        GEMINI_MODEL,
+        prompt,
         config={"response_mime_type": "application/json"},
     )
     try:
-        return json.loads(resp.text)
+        result = json.loads(resp.text)
+        return result if isinstance(result, dict) else {"is_repeat": False, "confidence": "none", "original_air_date": None, "reason": "Repeat check returned non-dict."}
     except Exception:
         return {"is_repeat": False, "confidence": "none", "original_air_date": None, "reason": "Repeat check parse failed."}
 
@@ -385,6 +415,8 @@ def save_fcc_draft(show_name: str, air_date: str, candidates: list, is_repeat: b
 def process_and_deliver(client, spreadsheet, show_key: str, audio_path: Path, air_date: str, duration_mins: int, episode_title_hint: str = ""):
     show_name = SHOW_CONFIG[show_key]["name"]
     history = load_json(HISTORY_PATH, [])
+    if not isinstance(history, list):
+        history = []
 
     summary_body, extracted = analyze_audio_and_extract(client, audio_path, show_name, air_date, duration_mins=duration_mins)
     episode_title = episode_title_hint or extracted.get("episode_title") or f"{show_name} ({air_date})"
