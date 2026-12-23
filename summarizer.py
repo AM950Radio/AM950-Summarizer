@@ -222,6 +222,8 @@ def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date
             "IGNORE any Associated Press (AP) news updates, top-of-the-hour/bottom-of-the-hour newscasts, "
             "commercials (except when logging sponsors in Section 11), weather forecasts, and station IDs/promos "
             "when writing the editorial summary, topics, and guests. Only summarize the actual host program and its segments.\n\n"
+            "Do NOT output a verbatim transcription of the audio and do NOT repeat sentences. "
+            "Summarize concisely in each section, and write 'None in this segment' if a section has no applicable content.\n\n"
             "Produce a comprehensive producer memo using EXACTLY these 13 numbered sections:\n"
             "1. SOCIAL EXCERPTS & PROMOTIONAL COPY\n"
             "2. YOUTUBE HEADLINES (HIGH-CTR & SHORTS PACKAGING)\n"
@@ -241,7 +243,11 @@ def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date
             client,
             GEMINI_MODEL,
             [uploaded, memo_prompt],
-            config={"max_output_tokens": 8192},
+            config={
+                "max_output_tokens": 8192,
+                "frequency_penalty": 0.4,
+                "temperature": 0.3,
+            },
         )
         part_text = memo_resp.text or ""
         if len(chunks) > 1:
