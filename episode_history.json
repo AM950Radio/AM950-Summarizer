@@ -121,5 +121,18 @@
       "Paranormal Encounters and Shadows",
       "Winter Weather and Storms"
     ]
+  },
+  {
+    "date": "2026-12-23",
+    "show": "The Gaily Show",
+    "title": "Holiday Laughs, Minneapolis Snowstorms, & Midwest Magic",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [],
+    "topics": [
+      "Minneapolis Snowstorm",
+      "Holiday Traditions in Minnesota",
+      "Midwest Winter Weather"
+    ]
   }
 ]
