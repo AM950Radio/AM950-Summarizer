@@ -245,7 +245,6 @@ def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date
             [uploaded, memo_prompt],
             config={
                 "max_output_tokens": 8192,
-                "frequency_penalty": 0.4,
                 "temperature": 0.3,
             },
         )
