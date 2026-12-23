@@ -134,5 +134,23 @@
       "Holiday Traditions in Minnesota",
       "Midwest Winter Weather"
     ]
+  },
+  {
+    "date": "2026-12-23",
+    "show": "Native Roots Radio",
+    "title": "Indigenous Rights, Cultural Resilience, and Community Support",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Christine McDonald",
+      "Robert Pilot"
+    ],
+    "topics": [
+      "Indigenous Rights",
+      "Colonization and Historical Trauma",
+      "Community Resilience",
+      "Local Minnesota Businesses",
+      "LGBTQ+ Inclusion in Indigenous Communities"
+    ]
   }
 ]
