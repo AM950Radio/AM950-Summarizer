@@ -78,5 +78,48 @@
     "topics": [
       "Dakota 38+2 Memorial Run"
     ]
+  },
+  {
+    "date": "2026-12-22",
+    "show": "The Gaily Show",
+    "title": "Jake Wittich with Denise Poloyac",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Denise Poliacik"
+    ],
+    "topics": [
+      "2026 Midterm Elections",
+      "Grassroots Organizing",
+      "LGBTQ+ Rights"
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "show": "The Matt McNeil Show",
+    "title": "The Matt McNeil Show \u2013 December 21, 2026",
+    "is_repeat": true,
+    "original_air_date": "2026-12-21",
+    "guests": [],
+    "topics": [
+      "Winter Storm",
+      "Box Office Analysis",
+      "Artificial Intelligence",
+      "Christian Nationalism"
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "show": "Ghostbox Radio with Greg Bakun",
+    "title": "GhostBox Radio \u2013 The Miami Bayside Marketplace Alien Incident w/ #JustGreg 12.21.26",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [],
+    "topics": [
+      "Miami Bayside Marketplace Alien Incident",
+      "Minneapolis Haunted Trolley Tours",
+      "Paranormal Encounters and Shadows",
+      "Winter Weather and Storms"
+    ]
   }
 ]
