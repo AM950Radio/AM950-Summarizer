@@ -1,18 +1,30 @@
 name: AM950 Live Show Summarizer
 
 on:
+  schedule:
+    # All times are in UTC (CST = UTC-6)
+    - cron: '30 12 * * 2-6' # 6:30 AM CST (Tue-Sat) - Morning RSS Safety-Net Sweep
+    - cron: '3 20 * * 1-5'  # 2:03 PM CST (Mon-Fri) - The Gaily Show (live)
+    - cron: '30 20 * * 1-5' # 2:30 PM CST (Mon-Fri) - Workers First primary SoundCloud RSS check
+    - cron: '3 21 * * 1-5'  # 3:03 PM CST (Mon-Fri) - The Matt McNeil Show (live)
+    - cron: '0 22 * * 1-5'  # 4:00 PM CST (Mon-Fri) - Workers First backup SoundCloud RSS check
+    - cron: '3 23 * * 1-5'  # 5:03 PM CST (Mon-Fri) - Native Roots Radio (live)
+    - cron: '3 0 * * 2-6'   # 6:03 PM CST (Tue-Sat = Mon-Fri CT) - Workers First (live AM950 playback)
+    - cron: '3 4 * * 2-6'   # 10:03 PM CST (Tue-Sat = Mon-Fri CT) - Ghostbox Radio (live)
+
   workflow_dispatch:
     inputs:
       run_mode:
-        description: 'Run mode (live or rss_backup)'
+        description: 'Run mode'
         required: true
         default: 'live'
         type: choice
         options:
           - live
           - rss_backup
+          - workersfirst_rss
       target_show:
-        description: 'Show to capture (used when run_mode is live)'
+        description: 'Show to capture (for live mode)'
         required: true
         default: 'gaily'
         type: choice
@@ -20,10 +32,11 @@ on:
           - gaily
           - mcneil
           - nativeroots
+          - workersfirst
           - ghostbox
       test_minutes:
-        description: 'Optional test duration in minutes (0 = full show)'
-        required: false
+        description: 'Test duration in minutes (0 = full show)'
+        required: true
         default: '0'
         type: string
 
@@ -31,44 +44,81 @@ permissions:
   contents: write
 
 jobs:
-  capture-and-summarize:
+  summarize:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 150
 
     steps:
-      - name: Check out repository
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
 
-      - name: Set up Python
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
+      - name: Install FFmpeg and Python dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-          python -m pip install --upgrade pip
-          pip install google-genai requests
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install --upgrade pip
+          pip install google-genai requests gspread google-auth
 
-      - name: Run AM950 Summarizer
+      - name: Determine run mode and target show
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "RUN_MODE=${{ github.event.inputs.run_mode }}" >> $GITHUB_ENV
+            echo "TARGET_SHOW=${{ github.event.inputs.target_show }}" >> $GITHUB_ENV
+            echo "TEST_MINUTES=${{ github.event.inputs.test_minutes }}" >> $GITHUB_ENV
+          elif [ "${{ github.event.schedule }}" = "30 12 * * 2-6" ]; then
+            echo "RUN_MODE=rss_backup" >> $GITHUB_ENV
+            echo "TARGET_SHOW=gaily" >> $GITHUB_ENV
+            echo "TEST_MINUTES=0" >> $GITHUB_ENV
+          elif [ "${{ github.event.schedule }}" = "3 20 * * 1-5" ]; then
+            echo "RUN_MODE=live" >> $GITHUB_ENV
+            echo "TARGET_SHOW=gaily" >> $GITHUB_ENV
+            echo "TEST_MINUTES=0" >> $GITHUB_ENV
+          elif [ "${{ github.event.schedule }}" = "30 20 * * 1-5" ] || [ "${{ github.event.schedule }}" = "0 22 * * 1-5" ]; then
+            echo "RUN_MODE=workersfirst_rss" >> $GITHUB_ENV
+            echo "TARGET_SHOW=workersfirst" >> $GITHUB_ENV
+            echo "TEST_MINUTES=0" >> $GITHUB_ENV
+          elif [ "${{ github.event.schedule }}" = "3 21 * * 1-5" ]; then
+            echo "RUN_MODE=live" >> $GITHUB_ENV
+            echo "TARGET_SHOW=mcneil" >> $GITHUB_ENV
+            echo "TEST_MINUTES=0" >> $GITHUB_ENV
+          elif [ "${{ github.event.schedule }}" = "3 23 * * 1-5" ]; then
+            echo "RUN_MODE=live" >> $GITHUB_ENV
+            echo "TARGET_SHOW=nativeroots" >> $GITHUB_ENV
+            echo "TEST_MINUTES=0" >> $GITHUB_ENV
+          elif [ "${{ github.event.schedule }}" = "3 0 * * 2-6" ]; then
+            echo "RUN_MODE=live" >> $GITHUB_ENV
+            echo "TARGET_SHOW=workersfirst" >> $GITHUB_ENV
+            echo "TEST_MINUTES=0" >> $GITHUB_ENV
+          elif [ "${{ github.event.schedule }}" = "3 4 * * 2-6" ]; then
+            echo "RUN_MODE=live" >> $GITHUB_ENV
+            echo "TARGET_SHOW=ghostbox" >> $GITHUB_ENV
+            echo "TEST_MINUTES=0" >> $GITHUB_ENV
+          fi
+
+      - name: Run summarizer
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           EMAIL_SENDER: ${{ secrets.EMAIL_SENDER }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
           EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}
-          RUN_MODE: ${{ github.event.inputs.run_mode }}
-          TARGET_SHOW: ${{ github.event.inputs.target_show }}
-          TEST_MINUTES: ${{ github.event.inputs.test_minutes || '0' }}
-        run: |
-          python -u summarizer.py
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+        run: python -u summarizer.py
 
-      - name: Commit updated tracking logs
+      - name: Commit updated logs and FCC drafts
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          for f in last_processed_video.txt episode_history.json live_captured_log.json; do
-            [ -f "$f" ] && git add "$f"
-          done
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update AM950 broadcast logs [skip ci]" && git pull --rebase origin main && git push origin main)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add episode_history.json live_captured_log.json public_file_drafts/ || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Update broadcast logs (${TARGET_SHOW} / ${RUN_MODE})"
+            git pull --rebase
+            git push
+          else
+            echo "No log changes to commit."
+          fi
