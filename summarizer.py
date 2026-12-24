@@ -249,6 +249,17 @@ def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date
             "   - **🧲 Direct Quote / Exposé Hook**\n"
             "   - **⚡ Ultra-Punchy / Shorts Ready**\n"
             "   - **🏛️ Policy & Community Impact**\n"
+            "3. EXECUTIVE SUMMARY\n"
+            "4. COMPREHENSIVE SEGMENT BREAKDOWN (EXACT MM:SS TIMESTAMPS)\n"
+            "5. STORY CONTINUITY & REPEAT COVERAGE MONITOR\n"
+            "6. GUESTS, INTERVIEWS, HOST INTRO AUDIT & CALLERS\n"
+            "7. HEARTLAND SIGNAL MONITORING (HeartlandSignal.com)\n"
+            "8. PLAYED CLIPS & RECORDED ACTUALITY\n"
+            "9. RURAL MINNESOTAN TONE & SENSITIVITY MONITOR\n"
+            "10. CONSPIRACY THEORIES & UNSUPPORTED CLAIMS\n"
+            "11. SPONSORS, UNDERWRITING & STATION PROMOTIONS\n"
+            "12. REGULATORY & FCC FLAGS (only flag actual candidate appearances/voices/call-ins, NOT mere news mentions)\n"
+            "13. KEY TOPICS INDEX\n"
         )
         memo_resp = generate_with_retry(
             client,
