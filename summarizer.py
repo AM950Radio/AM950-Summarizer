@@ -237,19 +237,18 @@ def analyze_audio_and_extract(client, audio_path: Path, show_name: str, air_date
             "Do NOT output a verbatim transcription of the audio and do NOT repeat sentences. "
             "Summarize concisely in each section, and write 'None in this segment' if a section has no applicable content.\n\n"
             "Produce a comprehensive producer memo using EXACTLY these 13 numbered sections:\n"
-            "1. SOCIAL EXCERPTS & PROMOTIONAL COPY\n"
-            "2. YOUTUBE HEADLINES (HIGH-CTR & SHORTS PACKAGING)\n"
-            "3. EXECUTIVE SUMMARY\n"
-            "4. COMPREHENSIVE SEGMENT BREAKDOWN (EXACT MM:SS TIMESTAMPS)\n"
-            "5. STORY CONTINUITY & REPEAT COVERAGE MONITOR\n"
-            "6. GUESTS, INTERVIEWS, HOST INTRO AUDIT & CALLERS\n"
-            "7. HEARTLAND SIGNAL MONITORING (HeartlandSignal.com)\n"
-            "8. PLAYED CLIPS & RECORDED ACTUALITY\n"
-            "9. RURAL MINNESOTAN TONE & SENSITIVITY MONITOR\n"
-            "10. CONSPIRACY THEORIES & UNSUPPORTED CLAIMS\n"
-            "11. SPONSORS, UNDERWRITING & STATION PROMOTIONS\n"
-            "12. REGULATORY & FCC FLAGS (only flag actual candidate appearances/voices/call-ins, NOT mere news mentions)\n"
-            "13. KEY TOPICS INDEX\n"
+            "1. SOCIAL EXCERPTS & PROMOTIONAL COPY (\"WHAT'S IN IT FOR ME\"):\n"
+            "   - **Option 1 (straight-news angle):** 1-2 sentences naming the host, guest(s), and core topic.\n"
+            "   - **Option 2 (stakes angle):** 1-2 sentences framing why the topic matters or challenges assumptions.\n"
+            "   - **Option 3 (curiosity angle):** 1-2 sentences leading with an intriguing question.\n"
+            "   - **Recommendation:** Which option to lead with and briefly why.\n"
+            "   - **Editorial Flags:** Note any sensitive political/policy angles or confirm if clean standard framing applies.\n"
+            "2. YOUTUBE HEADLINES (HIGH-CTR & SHORTS PACKAGING):\n"
+            "   Provide 2 headline options WITH exact character counts in brackets [XX chars] under EACH of these 4 categories:\n"
+            "   - **📰 Breaking & Headline News**\n"
+            "   - **🧲 Direct Quote / Exposé Hook**\n"
+            "   - **⚡ Ultra-Punchy / Shorts Ready**\n"
+            "   - **🏛️ Policy & Community Impact**\n"
         )
         memo_resp = generate_with_retry(
             client,
@@ -582,16 +581,29 @@ def download_audio(audio_url: str, dest_path: Path):
 def run_live(client, spreadsheet, target_show: str, test_minutes: int):
     cfg = SHOW_CONFIG[target_show]
     now = datetime.now(TZ)
+    air_date = now.strftime("%Y-%m-%d")
+
+    # Skip if already captured today (e.g., Workers First caught via SoundCloud RSS at 2:30/4:00 PM)
+    if test_minutes == 0:
+        captured = load_json(CAPTURED_LOG_PATH, {})
+        if captured.get(f"{air_date}_{target_show}"):
+            print(f"Skipping live capture for {cfg['name']} ({air_date}) - already captured today.")
+            return
+
     scheduled = now.replace(hour=cfg["air_hour"], minute=cfg["air_minute"], second=0, microsecond=0)
     late_mins = int((now - scheduled).total_seconds() // 60)
 
     if test_minutes == 0 and late_mins > LATE_START_THRESHOLD_MINS:
-        print(
-            f"ABORTING live capture: Runner started {late_mins} min late "
-            f"({now.strftime('%I:%M %p %Z')} vs {scheduled.strftime('%I:%M %p %Z')} airtime). "
-            "Morning RSS backup will catch this episode."
-        )
-        return
+        # Handle late-night Ghostbox crossing midnight CT/UTC
+        if target_show == "ghostbox" and now.hour < 6:
+            air_date = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+        else:
+            print(
+                f"ABORTING live capture: Runner started {late_mins} min late "
+                f"({now.strftime('%I:%M %p %Z')} vs {scheduled.strftime('%I:%M %p %Z')} airtime). "
+                "Morning RSS backup will catch this episode."
+            )
+            return
 
     duration = test_minutes if test_minutes > 0 else cfg["duration_mins"]
     audio_path = Path(f"/tmp/{target_show}_live.mp3")
@@ -615,7 +627,7 @@ def run_live(client, spreadsheet, target_show: str, test_minutes: int):
             else:
                 raise
 
-    process_and_deliver(client, spreadsheet, target_show, audio_path, now.strftime("%Y-%m-%d"), duration)
+    process_and_deliver(client, spreadsheet, target_show, audio_path, air_date, duration)
 
 
 def run_workersfirst_rss(client, spreadsheet):
