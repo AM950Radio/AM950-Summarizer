@@ -68,6 +68,18 @@ SHOW_CONFIG = {
             "https://www.am950radio.com/category/native-roots-radio/feed/",
         ],
     },
+    "workersfirst": {
+        "name": "Workers First with Jacob Morrison",
+        "air_hour": 18,   # 6:05 PM CT (AM950 playback)
+        "air_minute": 5,
+        "duration_mins": 55,
+        "keywords": ["Workers First", "Jacob Morrison"],
+        "urls": [
+            "https://feeds.soundcloud.com/users/soundcloud:users:373235669/sounds.rss",
+            "https://www.am950radio.com/category/podcasts/wf/feed/",
+            "https://www.am950radio.com/category/workers-first/feed/",
+        ],
+    },
     "ghostbox": {
         "name": "Ghostbox Radio with Greg Bakun",
         "air_hour": 22,   # 10:05 PM CT
@@ -532,6 +544,39 @@ def process_and_deliver(client, spreadsheet, show_key: str, audio_path: Path, ai
 
 
 # ==========================================
+# RSS HELPER (KEYWORD-AWARE)
+# ==========================================
+def find_latest_rss_item(cfg: dict):
+    rss_urls = cfg.get("urls", [])
+    keywords = [k.lower() for k in cfg.get("keywords", [])]
+    for rss_url in rss_urls:
+        try:
+            resp = requests.get(rss_url, timeout=20)
+            if resp.status_code != 200:
+                continue
+            root = ET.fromstring(resp.content)
+            for item in root.findall("./channel/item")[:30]:
+                item_title = item.findtext("title") or ""
+                if keywords and not any(kw in item_title.lower() for kw in keywords):
+                    continue
+                enclosure = item.find("enclosure")
+                if enclosure is not None and enclosure.attrib.get("url"):
+                    print(f"Found matching RSS item for {cfg['name']}: {item_title} ({rss_url})")
+                    return (item_title or cfg["name"], enclosure.attrib["url"])
+        except Exception:
+            continue
+    return None
+
+
+def download_audio(audio_url: str, dest_path: Path):
+    with requests.get(audio_url, stream=True, timeout=60) as r:
+        r.raise_for_status()
+        with open(dest_path, "wb") as f:
+            for chunk in r.iter_content(chunk_size=8192):
+                f.write(chunk)
+
+
+# ==========================================
 # CAPTURE MODES
 # ==========================================
 def run_live(client, spreadsheet, target_show: str, test_minutes: int):
@@ -552,13 +597,52 @@ def run_live(client, spreadsheet, target_show: str, test_minutes: int):
     audio_path = Path(f"/tmp/{target_show}_live.mp3")
     print(f"Capturing {cfg['name']} for {duration} minutes...")
     cmd = [
-        "ffmpeg", "-y", "-i", STREAM_URL,
+        "ffmpeg", "-y",
+        "-rw_timeout", "15000000",  # 15-second connection timeout
+        "-i", STREAM_URL,
         "-t", str(duration * 60),
         "-acodec", "libmp3lame", "-b:a", "64k",
         str(audio_path),
     ]
-    subprocess.run(cmd, check=True)
+    for attempt in range(1, 4):
+        try:
+            subprocess.run(cmd, check=True)
+            break
+        except subprocess.CalledProcessError:
+            if attempt < 3:
+                print(f"FFmpeg connection failed (attempt {attempt}/3) — retrying in 15s...")
+                time.sleep(15)
+            else:
+                raise
+
     process_and_deliver(client, spreadsheet, target_show, audio_path, now.strftime("%Y-%m-%d"), duration)
+
+
+def run_workersfirst_rss(client, spreadsheet):
+    print("=== Running Midday Workers First SoundCloud RSS Check ===")
+    show_key = "workersfirst"
+    cfg = SHOW_CONFIG[show_key]
+    today = datetime.now(TZ).strftime("%Y-%m-%d")
+    captured = load_json(CAPTURED_LOG_PATH, {})
+
+    if captured.get(f"{today}_{show_key}"):
+        print(f"Skipping {cfg['name']} ({today}) - already captured today.")
+        return
+
+    found_item = find_latest_rss_item(cfg)
+    if not found_item:
+        print(f"No matching RSS episode found yet for {cfg['name']}.")
+        return
+
+    title, audio_url = found_item
+    try:
+        audio_path = Path(f"/tmp/{show_key}_rss.mp3")
+        download_audio(audio_url, audio_path)
+        process_and_deliver(
+            client, spreadsheet, show_key, audio_path, today, cfg["duration_mins"], episode_title_hint=title
+        )
+    except Exception as e:
+        print(f"Workers First RSS download/processing error: {e}")
 
 
 def run_rss_backup(client, spreadsheet):
@@ -568,33 +652,10 @@ def run_rss_backup(client, spreadsheet):
 
     for show_key, cfg in SHOW_CONFIG.items():
         if captured.get(f"{yesterday}_{show_key}"):
-            print(f"Skipping {cfg['name']} ({yesterday}) - already captured live.")
+            print(f"Skipping {cfg['name']} ({yesterday}) - already captured.")
             continue
 
-        rss_urls = cfg.get("urls", [])
-        if not rss_urls:
-            continue
-
-        found_item = None
-        for rss_url in rss_urls:
-            try:
-                resp = requests.get(rss_url, timeout=20)
-                if resp.status_code != 200:
-                    continue
-                root = ET.fromstring(resp.content)
-                item = root.find("./channel/item")
-                if item is not None:
-                    enclosure = item.find("enclosure")
-                    if enclosure is not None and enclosure.attrib.get("url"):
-                        found_item = (
-                            item.findtext("title") or cfg["name"],
-                            enclosure.attrib["url"],
-                        )
-                        print(f"Found RSS feed for {cfg['name']}: {rss_url}")
-                        break
-            except Exception:
-                continue
-
+        found_item = find_latest_rss_item(cfg)
         if not found_item:
             print(f"No valid RSS episode found for {cfg['name']}.")
             continue
@@ -602,12 +663,7 @@ def run_rss_backup(client, spreadsheet):
         title, audio_url = found_item
         try:
             audio_path = Path(f"/tmp/{show_key}_rss.mp3")
-            with requests.get(audio_url, stream=True, timeout=60) as r:
-                r.raise_for_status()
-                with open(audio_path, "wb") as f:
-                    for chunk in r.iter_content(chunk_size=8192):
-                        f.write(chunk)
-
+            download_audio(audio_url, audio_path)
             process_and_deliver(
                 client, spreadsheet, show_key, audio_path, yesterday, cfg["duration_mins"], episode_title_hint=title
             )
@@ -627,6 +683,8 @@ def main():
 
     if run_mode == "rss_backup":
         run_rss_backup(client, spreadsheet)
+    elif run_mode == "workersfirst_rss":
+        run_workersfirst_rss(client, spreadsheet)
     else:
         run_live(client, spreadsheet, target_show, test_minutes)
 
