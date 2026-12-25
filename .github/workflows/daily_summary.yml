@@ -1,17 +1,6 @@
 name: AM950 Live Show Summarizer
 
 on:
-  schedule:
-    # All times are in UTC (CST = UTC-6)
-    - cron: '30 12 * * 2-6' # 6:30 AM CST (Tue-Sat) - Morning RSS Safety-Net Sweep
-    - cron: '3 20 * * 1-5'  # 2:03 PM CST (Mon-Fri) - The Gaily Show (live)
-    - cron: '30 20 * * 1-5' # 2:30 PM CST (Mon-Fri) - Workers First primary SoundCloud RSS check
-    - cron: '3 21 * * 1-5'  # 3:03 PM CST (Mon-Fri) - The Matt McNeil Show (live)
-    - cron: '0 22 * * 1-5'  # 4:00 PM CST (Mon-Fri) - Workers First backup SoundCloud RSS check
-    - cron: '3 23 * * 1-5'  # 5:03 PM CST (Mon-Fri) - Native Roots Radio (live)
-    - cron: '3 0 * * 2-6'   # 6:03 PM CST (Tue-Sat = Mon-Fri CT) - Workers First (live AM950 playback)
-    - cron: '3 4 * * 2-6'   # 10:03 PM CST (Tue-Sat = Mon-Fri CT) - Ghostbox Radio (live)
-
   workflow_dispatch:
     inputs:
       run_mode:
@@ -66,39 +55,9 @@ jobs:
 
       - name: Determine run mode and target show
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "RUN_MODE=${{ github.event.inputs.run_mode }}" >> $GITHUB_ENV
-            echo "TARGET_SHOW=${{ github.event.inputs.target_show }}" >> $GITHUB_ENV
-            echo "TEST_MINUTES=${{ github.event.inputs.test_minutes }}" >> $GITHUB_ENV
-          elif [ "${{ github.event.schedule }}" = "30 12 * * 2-6" ]; then
-            echo "RUN_MODE=rss_backup" >> $GITHUB_ENV
-            echo "TARGET_SHOW=gaily" >> $GITHUB_ENV
-            echo "TEST_MINUTES=0" >> $GITHUB_ENV
-          elif [ "${{ github.event.schedule }}" = "3 20 * * 1-5" ]; then
-            echo "RUN_MODE=live" >> $GITHUB_ENV
-            echo "TARGET_SHOW=gaily" >> $GITHUB_ENV
-            echo "TEST_MINUTES=0" >> $GITHUB_ENV
-          elif [ "${{ github.event.schedule }}" = "30 20 * * 1-5" ] || [ "${{ github.event.schedule }}" = "0 22 * * 1-5" ]; then
-            echo "RUN_MODE=workersfirst_rss" >> $GITHUB_ENV
-            echo "TARGET_SHOW=workersfirst" >> $GITHUB_ENV
-            echo "TEST_MINUTES=0" >> $GITHUB_ENV
-          elif [ "${{ github.event.schedule }}" = "3 21 * * 1-5" ]; then
-            echo "RUN_MODE=live" >> $GITHUB_ENV
-            echo "TARGET_SHOW=mcneil" >> $GITHUB_ENV
-            echo "TEST_MINUTES=0" >> $GITHUB_ENV
-          elif [ "${{ github.event.schedule }}" = "3 23 * * 1-5" ]; then
-            echo "RUN_MODE=live" >> $GITHUB_ENV
-            echo "TARGET_SHOW=nativeroots" >> $GITHUB_ENV
-            echo "TEST_MINUTES=0" >> $GITHUB_ENV
-          elif [ "${{ github.event.schedule }}" = "3 0 * * 2-6" ]; then
-            echo "RUN_MODE=live" >> $GITHUB_ENV
-            echo "TARGET_SHOW=workersfirst" >> $GITHUB_ENV
-            echo "TEST_MINUTES=0" >> $GITHUB_ENV
-          elif [ "${{ github.event.schedule }}" = "3 4 * * 2-6" ]; then
-            echo "RUN_MODE=live" >> $GITHUB_ENV
-            echo "TARGET_SHOW=ghostbox" >> $GITHUB_ENV
-            echo "TEST_MINUTES=0" >> $GITHUB_ENV
-          fi
+          echo "RUN_MODE=${{ github.event.inputs.run_mode }}" >> $GITHUB_ENV
+          echo "TARGET_SHOW=${{ github.event.inputs.target_show }}" >> $GITHUB_ENV
+          echo "TEST_MINUTES=${{ github.event.inputs.test_minutes }}" >> $GITHUB_ENV
 
       - name: Run summarizer
         env:
