@@ -73,13 +73,47 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Back up this run's updated JSON files before pulling latest main
+          cp live_captured_log.json /tmp/new_captured.json
+          cp episode_history.json /tmp/new_history.json
+
+          git checkout -- live_captured_log.json episode_history.json || true
+          git pull --rebase origin main || true
+
+          # Merge both JSON files safely so overlapping runs never conflict
+          python3 - <<'EOF'
+          import json
+          from pathlib import Path
+
+          def load(p, default):
+              return json.loads(Path(p).read_text(encoding="utf-8")) if Path(p).exists() else default
+
+          # Merge live_captured_log.json (dict union)
+          cur_cap = load("live_captured_log.json", {})
+          new_cap = load("/tmp/new_captured.json", {})
+          cur_cap.update(new_cap)
+          Path("live_captured_log.json").write_text(json.dumps(cur_cap, indent=2), encoding="utf-8")
+
+          # Merge episode_history.json (append only entries not already present)
+          cur_hist = load("episode_history.json", [])
+          new_hist = load("/tmp/new_history.json", [])
+          seen = {(e.get("date"), e.get("show"), e.get("title")) for e in cur_hist if isinstance(e, dict)}
+          for e in new_hist:
+              if isinstance(e, dict):
+                  key = (e.get("date"), e.get("show"), e.get("title"))
+                  if key not in seen:
+                      cur_hist.append(e)
+                      seen.add(key)
+          Path("episode_history.json").write_text(json.dumps(cur_hist, indent=2), encoding="utf-8")
+          EOF
+
           git add episode_history.json live_captured_log.json
           if [ -d "public_file_drafts" ]; then
             git add public_file_drafts/
           fi
           if ! git diff --cached --quiet; then
             git commit -m "Update broadcast logs (${TARGET_SHOW} / ${RUN_MODE})"
-            git pull --rebase
             git push
           else
             echo "No log changes to commit."
