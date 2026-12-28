@@ -7,6 +7,7 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from email.message import EmailMessage
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -555,9 +556,13 @@ def process_and_deliver(client, spreadsheet, show_key: str, audio_path: Path, ai
 
 
 # ==========================================
-# RSS HELPER (KEYWORD-AWARE)
+# RSS HELPER (KEYWORD & DATE-AWARE)
 # ==========================================
-def find_latest_rss_item(cfg: dict):
+def find_latest_rss_item(cfg: dict, min_date: str = None):
+    """
+    Returns (title, enclosure_url) for the newest matching RSS item.
+    If min_date ('YYYY-MM-DD') is provided, ignores items published before that date (CT).
+    """
     rss_urls = cfg.get("urls", [])
     keywords = [k.lower() for k in cfg.get("keywords", [])]
     for rss_url in rss_urls:
@@ -570,6 +575,18 @@ def find_latest_rss_item(cfg: dict):
                 item_title = item.findtext("title") or ""
                 if keywords and not any(kw in item_title.lower() for kw in keywords):
                     continue
+
+                if min_date:
+                    pub_raw = item.findtext("pubDate")
+                    if pub_raw:
+                        try:
+                            pub_date_ct = parsedate_to_datetime(pub_raw).astimezone(TZ).strftime("%Y-%m-%d")
+                            if pub_date_ct < min_date:
+                                print(f"Skipping older RSS item '{item_title}' (published {pub_date_ct} < {min_date})")
+                                continue
+                        except Exception:
+                            pass
+
                 enclosure = item.find("enclosure")
                 if enclosure is not None and enclosure.attrib.get("url"):
                     print(f"Found matching RSS item for {cfg['name']}: {item_title} ({rss_url})")
@@ -653,7 +670,7 @@ def run_workersfirst_rss(client, spreadsheet):
         print(f"Skipping {cfg['name']} ({today}) - already captured today.")
         return
 
-    found_item = find_latest_rss_item(cfg)
+    found_item = find_latest_rss_item(cfg, min_date=today)
     if not found_item:
         print(f"No matching RSS episode found yet for {cfg['name']}.")
         return
@@ -679,7 +696,7 @@ def run_rss_backup(client, spreadsheet):
             print(f"Skipping {cfg['name']} ({yesterday}) - already captured.")
             continue
 
-        found_item = find_latest_rss_item(cfg)
+        found_item = find_latest_rss_item(cfg, min_date=yesterday)
         if not found_item:
             print(f"No valid RSS episode found for {cfg['name']}.")
             continue
