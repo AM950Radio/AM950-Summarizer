@@ -318,5 +318,21 @@
       "Political & Economic Review",
       "Sports Analysis"
     ]
+  },
+  {
+    "date": "2026-12-29",
+    "show": "Native Roots Radio",
+    "title": "Exploring the Indigenous History and Legacy of the Mississippi River",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Peter Myers",
+      "Susan Marks"
+    ],
+    "topics": [
+      "Indigenous History and Culture",
+      "Colonization and Environmental Impact",
+      "Documentary Filmmaking"
+    ]
   }
 ]
