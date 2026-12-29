@@ -306,5 +306,17 @@
       "Independent Media and Representation",
       "Political Commentary and Polling"
     ]
+  },
+  {
+    "date": "2026-12-29",
+    "show": "The Matt McNeil Show",
+    "title": "Year-End Political Review & Minnesota Vikings Analysis",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [],
+    "topics": [
+      "Political & Economic Review",
+      "Sports Analysis"
+    ]
   }
 ]
