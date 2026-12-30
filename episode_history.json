@@ -361,5 +361,19 @@
       "Economy & Policy",
       "Electoral Politics"
     ]
+  },
+  {
+    "date": "2026-12-30",
+    "show": "The Gaily Show",
+    "title": "Transgender Rights and 2027 Illinois LGBTQ+ Laws",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Eleanor Epperson"
+    ],
+    "topics": [
+      "Midterm Elections & Transgender Rights",
+      "2027 Illinois LGBTQ+ Legislation"
+    ]
   }
 ]
