@@ -435,5 +435,18 @@
       "North Carolina Politics",
       "Native American Rights and Environment"
     ]
+  },
+  {
+    "date": "2026-12-31",
+    "show": "Native Roots Radio",
+    "title": "Indigenous Representation and Filmmaking with Leah Hail",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Leah Hail"
+    ],
+    "topics": [
+      "Indigenous Representation in Media"
+    ]
   }
 ]
