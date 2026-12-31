@@ -420,5 +420,20 @@
       "2026 Literary Preview",
       "Creative Writing Process"
     ]
+  },
+  {
+    "date": "2026-12-31",
+    "show": "The Matt McNeil Show",
+    "title": "The Matt McNeil Show: Grassroots Activism and Indigenous Rights",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Jay Taylor",
+      "Matt Goldman"
+    ],
+    "topics": [
+      "North Carolina Politics",
+      "Native American Rights and Environment"
+    ]
   }
 ]
