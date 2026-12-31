@@ -404,5 +404,21 @@
       "Paranormal Investigation",
       "Afterlife Signs and Grief"
     ]
+  },
+  {
+    "date": "2026-12-31",
+    "show": "The Gaily Show",
+    "title": "The Gaily Show Year-End Special: Queer Literature and Authors in 2026",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Richard Mirabella",
+      "Joseph Lezza"
+    ],
+    "topics": [
+      "Queer Literature",
+      "2026 Literary Preview",
+      "Creative Writing Process"
+    ]
   }
 ]
