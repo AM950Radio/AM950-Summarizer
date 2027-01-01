@@ -464,5 +464,19 @@
       "Weight Loss & Personal Health",
       "Generational Cycles"
     ]
+  },
+  {
+    "date": "2027-01-01",
+    "show": "The Gaily Show",
+    "title": "Memoir, Film Genres, and Arts Leadership with Charles Jensen",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Charles Jensen"
+    ],
+    "topics": [
+      "Memoir Writing and Cinematic Storytelling",
+      "Arts Leadership and Cultural Fellowships"
+    ]
   }
 ]
