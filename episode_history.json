@@ -478,5 +478,19 @@
       "Memoir Writing and Cinematic Storytelling",
       "Arts Leadership and Cultural Fellowships"
     ]
+  },
+  {
+    "date": "2027-01-01",
+    "show": "Workers First with Jacob Morrison",
+    "title": "The Importance and Democratic Power of Labor Unions",
+    "is_repeat": false,
+    "original_air_date": null,
+    "guests": [
+      "Adam Keller"
+    ],
+    "topics": [
+      "Labor Unions and Solidarity",
+      "Collective Bargaining and Legal Framework"
+    ]
   }
 ]
