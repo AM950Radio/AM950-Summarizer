@@ -646,22 +646,41 @@ def run_live(client, spreadsheet, target_show: str, test_minutes: int):
     print(f"Capturing {cfg['name']} for {duration} minutes...")
     cmd = [
         "ffmpeg", "-y",
-        "-rw_timeout", "15000000",  # 15-second connection timeout
+        "-user_agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "-rw_timeout", "30000000",  # 30-second connection timeout
         "-i", STREAM_URL,
         "-t", str(duration * 60),
         "-acodec", "libmp3lame", "-b:a", "64k",
         str(audio_path),
     ]
-    for attempt in range(1, 4):
+    capture_succeeded = False
+    for attempt in range(1, 6):
         try:
             subprocess.run(cmd, check=True)
+            capture_succeeded = True
             break
         except subprocess.CalledProcessError:
-            if attempt < 3:
-                print(f"FFmpeg connection failed (attempt {attempt}/3) — retrying in 15s...")
-                time.sleep(15)
-            else:
-                raise
+            if attempt < 5:
+                print(f"FFmpeg connection failed (attempt {attempt}/5) — retrying in 30s...")
+                time.sleep(30)
+
+    if not capture_succeeded:
+        print(f"All 5 live stream attempts timed out for {cfg['name']}. Checking RSS fallback for {air_date}...")
+        found_item = find_latest_rss_item(cfg, min_date=air_date)
+        if not found_item:
+            print(
+                f"No RSS episode posted yet for {cfg['name']} ({air_date}). "
+                "Exiting cleanly so the morning rss_backup sweep can catch it."
+            )
+            return
+
+        title, audio_url = found_item
+        rss_path = Path(f"/tmp/{target_show}_rss_fallback.mp3")
+        download_audio(audio_url, rss_path)
+        process_and_deliver(
+            client, spreadsheet, target_show, rss_path, air_date, duration, episode_title_hint=title
+        )
+        return
 
     process_and_deliver(client, spreadsheet, target_show, audio_path, air_date, duration)
 
